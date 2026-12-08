@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-03",
+  "main": "src/index.ts",
+  // Today's date in UTC. A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-05",
+  // Notes live in KV, not in the Worker's memory: any copy of the Worker can read them.
+  "kv_namespaces": [
+    { "binding": "NOTES", "id": "2c1a12a520ae43f493542e0876850b70" }
+  ]
+}
