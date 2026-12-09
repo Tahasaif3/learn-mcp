@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Today's date in UTC. A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // Notes live in KV, not in the Worker's memory: any copy of the Worker can read them.
+  "kv_namespaces": [
+    { "binding": "NOTES", "id": "a918bddb343a42fabb0bd5553da674d4" }
+  ],
+  // Sign-in data only: users, sessions, companies, OAuth clients and signing keys.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "e341e16b-cf6b-490b-8066-1715567447c7",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // The public origin. The auth secret is not here: it is set with "wrangler secret put".
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-04.taha-mcp.workers.dev" }
+}

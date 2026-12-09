@@ -1,0 +1,74 @@
+import { requireMcpAuth } from "@better-auth/mcp";
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { env } from "cloudflare:workers";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createAuth } from "./auth";
+import { renderPage } from "./pages";
+import { registerPrompts } from "./prompts";
+import { registerResources } from "./resources";
+import { findRole, noteStore, type Caller } from "./tenant";
+import { registerTools } from "./tools";
+
+// The verified caller of the request being served. AsyncLocalStorage keeps it tied to
+// that one request, so the handler can stay at module level and hold nothing itself.
+const callers = new AsyncLocalStorage<Caller>();
+
+const handler = createMcpHandler(() => {
+  const caller = callers.getStore();
+  if (!caller) throw new Error("No verified caller for this request.");
+  const server = new McpServer({ name: "learn-mcp-step-04", version: "1.0.0" });
+  const store = noteStore(env.NOTES, caller);
+  registerTools(server, store, caller, env.DB);
+  registerResources(server, store);
+  registerPrompts(server);
+  return server;
+});
+
+const forbidden = (message: string) =>
+  Response.json(
+    { jsonrpc: "2.0", error: { code: -32000, message }, id: null },
+    { status: 403, headers: { "access-control-allow-origin": "*" } },
+  );
+
+export default {
+  async fetch(request: Request, workerEnv: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    const auth = () =>
+      createAuth({ database: workerEnv.DB, baseURL: workerEnv.BETTER_AUTH_URL, secret: workerEnv.BETTER_AUTH_SECRET });
+
+    if (url.pathname === "/mcp") {
+      // A CORS preflight carries no token and reaches no data.
+      if (request.method === "OPTIONS") return handler(request, workerEnv, ctx);
+
+      // Without a valid token this answers 401 and says where to sign in.
+      const guarded = requireMcpAuth(
+        auth(),
+        async (verified, claims) => {
+          const userId = claims.sub;
+          const orgId = claims.org_id;
+          if (!userId || typeof orgId !== "string") return forbidden("This token is not for a company. Connect again.");
+          const role = await findRole(workerEnv.DB, userId, orgId);
+          if (!role) return forbidden("You are no longer a member of this company.");
+          return callers.run({ userId, orgId, role }, () => handler(verified, workerEnv, ctx));
+        },
+        { resource: `${workerEnv.BETTER_AUTH_URL}/mcp` },
+      );
+      const response = await guarded(request);
+      if (response.status !== 401) return response;
+      // Browser-based clients must be able to read where to sign in.
+      const headers = new Headers(response.headers);
+      headers.set("access-control-allow-origin", "*");
+      headers.set("access-control-expose-headers", "WWW-Authenticate");
+      return new Response(response.body, { status: 401, headers });
+    }
+
+    const page = request.method === "GET" ? renderPage(url.pathname) : null;
+    if (page) return page;
+
+    // Sign-in, OAuth and the discovery documents.
+    if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/.well-known/")) return auth().handler(request);
+
+    return new Response("Not Found", { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;
