@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  // The newest date this Wrangler version's local runtime accepts (today in UTC is later). A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // Sign-in data only: users, sessions, companies, OAuth clients and signing keys.
+  // Business data (the sales database) lives in Neon Postgres, reached with the
+  // DATABASE_URL secret set by "wrangler secret put". The notes in KV are gone.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "b148ebe5-04bd-4185-b2e4-cc707269a76c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // The public origin. Secrets are not here: BETTER_AUTH_SECRET and DATABASE_URL are set with "wrangler secret put".
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-05.taha-mcp.workers.dev" }
+}
