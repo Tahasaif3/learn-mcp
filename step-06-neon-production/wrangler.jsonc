@@ -1,0 +1,29 @@
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // The newest date this Wrangler version's local runtime accepts (today in UTC is later). A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-11",
+  // Sign-in data only: users, sessions, companies, OAuth clients and signing keys.
+  // Business data (the sales database) lives in Neon Postgres via Hyperdrive (step 06).
+  // database_id is a placeholder until `wrangler d1 create learn-mcp-step-06-auth`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "d296dc1e-75fc-43ad-9049-626de82f4ba9",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive pools Postgres for Workers. Query caching is disabled on this config
+  // so a cached result cannot cross companies when app.tenant_id differs (book 19.9).
+  // Local: set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING in .dev.vars (gitignored).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "944eedba520e454ca59de4039fc62d46"
+    }
+  ],
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-06.taha-mcp.workers.dev" }
+}

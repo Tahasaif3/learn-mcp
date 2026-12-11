@@ -1,0 +1,10 @@
+﻿BETTER_AUTH_SECRET=replace-with-32-or-more-random-characters
+BETTER_AUTH_URL=http://localhost:8787
+# Neon connection strings.
+# DATABASE_URL: owner/migration role on the step-06 branch (runs db/migrations).
+# For the Worker in production, prefer Hyperdrive bound to the stockroom_connector role.
+# TEST_DATABASE_URL: step-06-dev branch for vitest (tests write and clean up).
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+TEST_DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+# Optional: same string Wrangler uses for Hyperdrive local mode (must include password).
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING=postgresql://…
