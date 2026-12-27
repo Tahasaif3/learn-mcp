@@ -145,4 +145,8 @@ Not applicable: step 5 is not a milestone step.
 
 ## Reflection
 
-(Write three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next.)
+Taha Saif
+
+- **What I learned:** Each fact should live in one place, and the model should choose a named question, never write SQL. Putting `org_id` in every key and foreign key means a row cannot point at another company's row, and `order_items.unit_price` is a copy kept on purpose so a price rise does not rewrite old sales.
+- **What was hard and how I got past it:** Connecting ChatGPT failed because my sign-in link had expired after 10 minutes and the Connect button then got stuck, so I made the page say the link expired and created the plugin again under a new name. Claude also told me my tool's text had no column headers, so I added a header row and a test.
+- **What I will learn next on my own:** How row-level security enforces the company in the database itself, so a query that forgets `org_id` cannot leak, and how to choose between shared and dedicated databases for different customers.
