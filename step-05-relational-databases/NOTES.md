@@ -137,7 +137,7 @@ Problems I hit and what they taught me:
 
 ## Practice
 
-(To fill in after the practice questions.)
+Practice: 1 C, 2 A, 3 D, 4 B, 5 A, 6 C, 7 B, 8 D, 9 A, 10 C. Score 10 of 10. Question 6 (never edit an applied migration) was the one I broke myself in this step: I edited `0001_flat_sales.sql` in place, which was only safe because it had been applied to nothing but my own dev branch, which I reset first.
 
 ## Project defence
 
