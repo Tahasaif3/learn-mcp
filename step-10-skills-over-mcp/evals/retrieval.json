@@ -1,0 +1,19 @@
+{
+  "description": "Twelve questions, six per company: five the policies answer and one they do not. 'expect' is the document and rule that must appear in the top three, or 'abstain'. npm run eval:retrieval prints both scores; CI (npm test) fails if either drops below 'minimum'.",
+  "minimum": { "found_in_top_three": 1, "abstained_correctly": 1 },
+  "questions": [
+    { "company": "distributor", "question": "What discount can a salesperson give without approval?", "expect": { "document": "discounts", "line": 1 } },
+    { "company": "distributor", "question": "Who has to approve a discount of 15%?", "expect": { "document": "discounts", "line": 2 } },
+    { "company": "distributor", "question": "Can a customer bring back goods they have opened?", "expect": { "document": "returns", "line": 2 } },
+    { "company": "distributor", "question": "How long do approved customers have to pay an invoice?", "expect": { "document": "credit-terms", "line": 2 } },
+    { "company": "distributor", "question": "What is the late fee on an overdue invoice?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "company": "distributor", "question": "What is the capital of France?", "expect": "abstain" },
+
+    { "company": "retail", "question": "What discount can store staff give without approval?", "expect": { "document": "discounts", "line": 1 } },
+    { "company": "retail", "question": "Do loyalty members get a discount?", "expect": { "document": "discounts", "line": 4 } },
+    { "company": "retail", "question": "Can I return laundry powder?", "expect": { "document": "returns", "line": 3 } },
+    { "company": "retail", "question": "How many days do I have to return goods with a receipt?", "expect": { "document": "returns", "line": 1 } },
+    { "company": "retail", "question": "How long do business accounts have to pay?", "expect": { "document": "credit-terms", "line": 2 } },
+    { "company": "retail", "question": "How do I reset my email password?", "expect": "abstain" }
+  ]
+}

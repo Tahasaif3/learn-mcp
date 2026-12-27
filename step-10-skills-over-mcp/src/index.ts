@@ -1,0 +1,88 @@
+import { requireMcpAuth } from "@better-auth/mcp";
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { env } from "cloudflare:workers";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createAuth } from "./auth";
+import { renderPage } from "./pages";
+import { registerCompanyTools } from "./company-tools";
+import { embedderFor, type EmbedEnv } from "./embedder";
+import { registerSearchTools } from "./search-tools";
+import { dataFor, routeFor, type TenantRoute } from "./router";
+import { findRole, type TenantContext } from "./tenant";
+import { registerTools } from "./tools";
+import { registerPlaybookTools } from "./playbook-tools";
+import { registerSkills } from "./skills";
+import { registerWidgets } from "./widgets";
+
+// The verified caller of the request being served. AsyncLocalStorage keeps it tied to
+// that one request, so the handler can stay at module level and hold nothing itself.
+const callers = new AsyncLocalStorage<{ ctx: TenantContext; route: TenantRoute }>();
+
+const handler = createMcpHandler(() => {
+  const store = callers.getStore();
+  if (!store) throw new Error("No verified caller for this request.");
+  const server = new McpServer({ name: "learn-mcp-step-10", version: "1.0.0" });
+  // The company is fixed by the verified token. The router (not the tools) knows which database is theirs.
+  const { ctx, route } = store;
+  const data = dataFor(env, ctx.orgId, route);
+  registerTools(server, ctx, env.DB, data);
+  registerCompanyTools(server, ctx, env.DB, data, env.SETTINGS);
+  // Search by meaning: embeds with bge-m3 on Workers AI (or the test embedder when EMBEDDER=test).
+  registerSearchTools(server, ctx, data, embedderFor(env as unknown as EmbedEnv));
+  // Screens (MCP Apps): ui:// resources, plus the tool that opens the order form.
+  registerWidgets(server, ctx, data);
+  // Skills over MCP: the shared skill and this company's own playbook, plus the tools to read and edit it.
+  registerPlaybookTools(server, ctx, data);
+  registerSkills(server, ctx, data);
+  return server;
+});
+
+const forbidden = (message: string) =>
+  Response.json(
+    { jsonrpc: "2.0", error: { code: -32000, message }, id: null },
+    { status: 403, headers: { "access-control-allow-origin": "*" } },
+  );
+
+export default {
+  async fetch(request: Request, workerEnv: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    const auth = () =>
+      createAuth({ database: workerEnv.DB, baseURL: workerEnv.BETTER_AUTH_URL, secret: workerEnv.BETTER_AUTH_SECRET });
+
+    if (url.pathname === "/mcp") {
+      // A CORS preflight carries no token and reaches no data.
+      if (request.method === "OPTIONS") return handler(request, workerEnv, ctx);
+
+      // Without a valid token this answers 401 and says where to sign in.
+      const guarded = requireMcpAuth(
+        auth(),
+        async (verified, claims) => {
+          const userId = claims.sub;
+          const orgId = claims.org_id;
+          if (!userId || typeof orgId !== "string") return forbidden("This token is not for a company. Connect again.");
+          const role = await findRole(workerEnv.DB, userId, orgId);
+          if (!role) return forbidden("You are no longer a member of this company.");
+          const route = await routeFor(workerEnv, orgId);
+          return callers.run({ ctx: { userId, orgId, role, tier: route.tier }, route }, () => handler(verified, workerEnv, ctx));
+        },
+        { resource: `${workerEnv.BETTER_AUTH_URL}/mcp` },
+      );
+      const response = await guarded(request);
+      if (response.status !== 401) return response;
+      // Browser-based clients must be able to read where to sign in.
+      const headers = new Headers(response.headers);
+      headers.set("access-control-allow-origin", "*");
+      headers.set("access-control-expose-headers", "WWW-Authenticate");
+      return new Response(response.body, { status: 401, headers });
+    }
+
+    const page = request.method === "GET" ? renderPage(url.pathname) : null;
+    if (page) return page;
+
+    // Sign-in, OAuth and the discovery documents.
+    if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/.well-known/")) return auth().handler(request);
+
+    return new Response("Not Found", { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;
