@@ -1,0 +1,30 @@
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-08",
+  "main": "src/index.ts",
+  // The newest date this Wrangler version's local runtime accepts (today in UTC is later). A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // Sign-in data only: users, sessions, companies, invitations, OAuth clients and signing keys.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-08-auth",
+      "database_id": "b7726b43-b8a2-47ab-8d8d-43f0ac99ceb0",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-company settings are cached here under org:<orgId>:settings (tenant-scoped keys only).
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "965006da2b7d405eadfe228209066c25" }],
+  // One Hyperdrive config per database, query caching OFF on each so a cached result can never
+  // cross companies (book 19.9). HYPERDRIVE is the shared database; HYPERDRIVE_ENTERPRISE is the
+  // dedicated database of the enterprise company. The Worker holds no connection string.
+  // Local: tests and `wrangler dev` read CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> from .dev.vars.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "5cd4c51d296f411ca3a929e6838a91a9" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "55f2d39860c14619a6b94209ee7652e1" }
+  ],
+  // Workers AI: bge-m3 makes the 1,024-number embeddings for search by meaning (src/embedder.ts).
+  "ai": { "binding": "AI" },
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-08.taha-mcp.workers.dev" }
+}

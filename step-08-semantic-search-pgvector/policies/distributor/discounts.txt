@@ -1,0 +1,6 @@
+# Discounts
+1. Sales staff may give a discount of up to 10% on any order without approval.
+2. A discount above 10% and up to 20% needs written approval from the sales manager.
+3. No discount above 20% is allowed on any order.
+4. A customer who pays within 7 days of the invoice may receive an extra 2% prompt-payment discount.
+5. Discounts never apply to clearance stock.
