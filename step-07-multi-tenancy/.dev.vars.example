@@ -1,0 +1,14 @@
+BETTER_AUTH_SECRET=replace-with-32-or-more-random-characters
+BETTER_AUTH_URL=http://localhost:8787
+# Neon connection strings (owner role). Only scripts and tests use them; the deployed Worker
+# reaches Neon through Hyperdrive and holds no connection string.
+# DATABASE_URL: the shared database on the step-07 branch (npm run migrate, npm run seed).
+# ENTERPRISE_DATABASE_URL: the dedicated database of the enterprise company, same branch.
+# TEST_DATABASE_URL / TEST_ENTERPRISE_DATABASE_URL: the same two databases on the step-07-dev branch (tests write and clean up).
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+ENTERPRISE_DATABASE_URL=postgresql://user:password@host/enterprise_db?sslmode=require
+TEST_DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+TEST_ENTERPRISE_DATABASE_URL=postgresql://user:password@host/enterprise_db?sslmode=require
+# Hyperdrive local mode for `wrangler dev` (must include the password). One per binding:
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://…
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://…
