@@ -1,0 +1,6 @@
+# Credit terms
+1. New customers pay in advance for their first two orders.
+2. Approved customers have 30 days to pay from the invoice date.
+3. Invoices unpaid after 30 days are charged a late fee of 1.5% per month.
+4. A customer more than 60 days overdue cannot place new orders until the balance is paid.
+5. A credit limit above 5,000 needs approval from the finance director.

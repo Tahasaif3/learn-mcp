@@ -1,0 +1,6 @@
+# Credit terms
+1. Retail customers pay at the till, and the store gives no credit to individuals.
+2. Business accounts have 45 days to pay from the statement date.
+3. Statements unpaid after 45 days are charged a late fee of 2% per month.
+4. A business account more than 90 days overdue is closed.
+5. A business credit limit above 20,000 needs approval from the head of finance.
