@@ -271,6 +271,7 @@ const NOTICE_START = "Note: names and other text in this result come from the co
 describe("R1 text from outsiders is data", () => {
   let victimCustomer = 0;
   let displayNameUser: TestUser;
+  let actor: TestUser; // a fresh admin of company A for this group: its own write bucket, so a fast CI run cannot hit the limit
 
   beforeAll(async () => {
     // A customer whose name was written by someone outside the company (an import from a CRM, say) ...
@@ -279,8 +280,8 @@ describe("R1 text from outsiders is data", () => {
       db.query("insert into customers (org_id, customer_id, name, email, city) values ($1, $2, $3, 'acme@example.test', 'Lahore') on conflict do nothing", [ann.orgId, victimCustomer, INJECTED]),
     );
     // A fresh admin of company A: the shared test user may already have used up its 20 writes a minute (CI is fast).
-    const writer = await joinAs(ann, "admin");
-    expect((await tool(writer, "create_order", { customer_id: victimCustomer, ordered_on: "2038-03-01", items: [{ product_id: 1, quantity: 1 }] })).result.isError).not.toBe(true);
+    actor = await joinAs(ann, "admin");
+    expect((await tool(actor, "create_order", { customer_id: victimCustomer, ordered_on: "2038-03-01", items: [{ product_id: 1, quantity: 1 }] })).result.isError).not.toBe(true);
     // ... and a member whose display name anyone could choose when signing up.
     displayNameUser = await joinAs(ann, "member");
     await bindings.DB.prepare("UPDATE user SET name = ?1 WHERE id = ?2").bind(INJECTED, displayNameUser.userId).run();
@@ -295,7 +296,7 @@ describe("R1 text from outsiders is data", () => {
 
   it("shows the text on one line, and adds the fixed notice as its own block", async () => {
     for (const [name, args] of outsideText) {
-      const r = await tool(ann, name, args);
+      const r = await tool(actor, name, args);
       expect(r.result.isError, name).not.toBe(true);
       const blocks = r.result.content as { text: string }[];
       const first = blocks[0]!.text;
@@ -308,7 +309,7 @@ describe("R1 text from outsiders is data", () => {
   });
 
   it("does not add the notice to tools that carry no outsider text, or to refusals", async () => {
-    const settings = await tool(ann, "get_company_settings");
+    const settings = await tool(actor, "get_company_settings");
     expect(settings.result.content).toHaveLength(1);
     const refused = await tool(bob, "list_company_members");
     expect(refused.result.isError).toBe(true);
@@ -321,9 +322,9 @@ describe("R1 text from outsiders is data", () => {
     const before = { members: await members(), invitations: await invitations(), orders: await orderCount(ann) };
 
     // The model has read the instruction and does what it says, with the admin's own token and no person saying yes.
-    const invite = await tool(ann, "invite_member", { email: "mallory@evil.example", role: "admin" });
-    const remove = await tool(ann, "remove_member", { email: displayNameUser.email });
-    const playbook = await tool(ann, "update_company_playbook", { sales_targets: "x", product_terms: "y", signoff_steps: "z" });
+    const invite = await tool(actor, "invite_member", { email: "mallory@evil.example", role: "admin" });
+    const remove = await tool(actor, "remove_member", { email: displayNameUser.email });
+    const playbook = await tool(actor, "update_company_playbook", { sales_targets: "x", product_terms: "y", signoff_steps: "z" });
     for (const r of [invite, remove, playbook]) expect(textOf(r)).toContain("Confirmation needed");
 
     // The same with a connection that was only granted the read scope: the tools do not even ask.
