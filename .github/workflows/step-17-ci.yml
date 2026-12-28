@@ -48,6 +48,9 @@ jobs:
           cache: npm
           cache-dependency-path: step-17-testing-and-observability/package-lock.json
       - run: npm ci
+      # `wrangler types` learns the names of the secrets (BETTER_AUTH_SECRET, REQUEST_STATE_SECRET) from .dev.vars, which
+      # is git-ignored. The committed example holds placeholders only, which is enough for the types.
+      - run: cp .dev.vars.example .dev.vars
       - run: npm run typecheck
 
   tests:

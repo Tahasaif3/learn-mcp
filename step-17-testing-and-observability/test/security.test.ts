@@ -278,7 +278,9 @@ describe("R1 text from outsiders is data", () => {
     await owner(ann, (db) =>
       db.query("insert into customers (org_id, customer_id, name, email, city) values ($1, $2, $3, 'acme@example.test', 'Lahore') on conflict do nothing", [ann.orgId, victimCustomer, INJECTED]),
     );
-    expect((await tool(ann, "create_order", { customer_id: victimCustomer, ordered_on: "2038-03-01", items: [{ product_id: 1, quantity: 1 }] })).result.isError).not.toBe(true);
+    // A fresh admin of company A: the shared test user may already have used up its 20 writes a minute (CI is fast).
+    const writer = await joinAs(ann, "admin");
+    expect((await tool(writer, "create_order", { customer_id: victimCustomer, ordered_on: "2038-03-01", items: [{ product_id: 1, quantity: 1 }] })).result.isError).not.toBe(true);
     // ... and a member whose display name anyone could choose when signing up.
     displayNameUser = await joinAs(ann, "member");
     await bindings.DB.prepare("UPDATE user SET name = ?1 WHERE id = ?2").bind(INJECTED, displayNameUser.userId).run();
@@ -579,12 +581,13 @@ describe("R2 cross-company access", () => {
 
   it("answers another company's real ids exactly as it answers an id that never existed", async () => {
     // Company A starts a report and an import, so both have real ids.
-    const started = await tool(ann, "start_sales_report", { year: 2037 });
+    const annFresh = await joinAs(ann, "admin"); // its own write bucket, so a fast run cannot hit the limit
+    const started = await tool(annFresh, "start_sales_report", { year: 2037 });
     const runId = started.result.structuredContent.run_id as string;
     const csv = "customer_id,ordered_on,product_id,quantity\n1,2038-05-01,1,1";
     let importId = "";
-    const first = await tool(ann, "bulk_import_orders", { csv });
-    importId = (await tool(ann, "bulk_import_orders", { csv, confirmation_token: tokenIn(first) })).result.structuredContent.import_id as string;
+    const first = await tool(annFresh, "bulk_import_orders", { csv });
+    importId = (await tool(annFresh, "bulk_import_orders", { csv, confirmation_token: tokenIn(first) })).result.structuredContent.import_id as string;
     expect(runId).toMatch(/^[0-9a-f-]{36}$/);
     expect(importId).toMatch(/^[0-9a-f-]{36}$/);
     const neverExisted = crypto.randomUUID();
