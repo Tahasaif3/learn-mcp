@@ -1,0 +1,242 @@
+{
+ "about": "30 realistic prompts from a sales manager and sales staff, each with the tool the model should choose (expect_tool, or any of expect_any_of when two are reasonable), the arguments that must match (expect_args, only the listed keys are compared) and the widget the tool opens (expect_widget). The two ids in prompts 12, 28 and 29 do not exist: the choice-only run never executes a tool, and in the manual pass a Not found answer is the correct result.",
+ "prompts": [
+  {
+   "id": 1,
+   "persona": "staff",
+   "prompt": "What were my last five orders?",
+   "expect_tool": "list_orders",
+   "expect_args": {
+    "limit": 5
+   },
+   "expect_widget": "orders-table"
+  },
+  {
+   "id": 2,
+   "persona": "manager",
+   "prompt": "Show me our sales by month for 2026.",
+   "expect_tool": "get_sales_summary",
+   "expect_args": {
+    "by": "month"
+   },
+   "expect_widget": "sales-chart"
+  },
+  {
+   "id": 3,
+   "persona": "manager",
+   "prompt": "Which three products sold the most this year?",
+   "expect_tool": "get_sales_summary",
+   "expect_any_of": [
+    "get_sales_summary",
+    "answer_business_question"
+   ],
+   "expect_args": {
+    "by": "product"
+   }
+  },
+  {
+   "id": 4,
+   "persona": "manager",
+   "prompt": "Who is our best customer by revenue?",
+   "expect_tool": "answer_business_question",
+   "expect_any_of": [
+    "answer_business_question",
+    "get_sales_summary"
+   ]
+  },
+  {
+   "id": 5,
+   "persona": "staff",
+   "prompt": "I want to enter a new order. Can you give me a form?",
+   "expect_tool": "show_order_form",
+   "expect_widget": "order-form"
+  },
+  {
+   "id": 6,
+   "persona": "staff",
+   "prompt": "Create an order for customer 2 dated 2026-12-15 with 3 of product 4.",
+   "expect_tool": "create_order",
+   "expect_args": {
+    "customer_id": 2,
+    "ordered_on": "2026-12-15"
+   }
+  },
+  {
+   "id": 7,
+   "persona": "staff",
+   "prompt": "Start a draft order for customer 1 and put 2 of product 3 in it.",
+   "expect_tool": "add_to_draft",
+   "expect_args": {
+    "customer_id": 1
+   }
+  },
+  {
+   "id": 8,
+   "persona": "staff",
+   "prompt": "What is in my draft order right now?",
+   "expect_tool": "view_draft"
+  },
+  {
+   "id": 9,
+   "persona": "staff",
+   "prompt": "The draft looks right. Save it as an order.",
+   "expect_tool": "submit_draft"
+  },
+  {
+   "id": 10,
+   "persona": "staff",
+   "prompt": "Throw my draft away, I want to start again.",
+   "expect_tool": "clear_draft"
+  },
+  {
+   "id": 11,
+   "persona": "staff",
+   "prompt": "What is our policy on returns?",
+   "expect_tool": "search_sales_policy"
+  },
+  {
+   "id": 12,
+   "persona": "staff",
+   "prompt": "Show me the progress screen for report task 3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42.",
+   "expect_tool": "show_task_status",
+   "expect_args": {
+    "task_id": "3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42"
+   },
+   "expect_widget": "task-status"
+  },
+  {
+   "id": 13,
+   "persona": "staff",
+   "prompt": "Find me a product that is good for packing fragile things.",
+   "expect_tool": "find_products"
+  },
+  {
+   "id": 14,
+   "persona": "manager",
+   "prompt": "What tables does the sales database have?",
+   "expect_tool": "describe_schema"
+  },
+  {
+   "id": 15,
+   "persona": "manager",
+   "prompt": "Compare what the old spreadsheet and the new tables say about total revenue.",
+   "expect_tool": "compare_designs"
+  },
+  {
+   "id": 16,
+   "persona": "manager",
+   "prompt": "Which companies am I a member of?",
+   "expect_tool": "list_my_companies"
+  },
+  {
+   "id": 17,
+   "persona": "manager",
+   "prompt": "What currency and sales threshold are set for our company?",
+   "expect_tool": "get_company_settings"
+  },
+  {
+   "id": 18,
+   "persona": "manager",
+   "prompt": "Set our sales threshold to 5000.",
+   "expect_tool": "update_company_settings",
+   "expect_args": {
+    "sales_threshold": 5000
+   }
+  },
+  {
+   "id": 19,
+   "persona": "manager",
+   "prompt": "Who is on my team and what are their roles?",
+   "expect_tool": "list_company_members"
+  },
+  {
+   "id": 20,
+   "persona": "manager",
+   "prompt": "Invite maria@example.com to the company as an admin.",
+   "expect_tool": "invite_member",
+   "expect_args": {
+    "email": "maria@example.com",
+    "role": "admin"
+   }
+  },
+  {
+   "id": 21,
+   "persona": "manager",
+   "prompt": "Remove tariq@example.com from the company.",
+   "expect_tool": "remove_member",
+   "expect_args": {
+    "email": "tariq@example.com"
+   }
+  },
+  {
+   "id": 22,
+   "persona": "staff",
+   "prompt": "What does our company playbook say about who signs off?",
+   "expect_tool": "get_company_playbook"
+  },
+  {
+   "id": 23,
+   "persona": "manager",
+   "prompt": "Replace our playbook: sales targets are 10 percent growth, product terms are net 30, and sign-off needs two admins.",
+   "expect_tool": "update_company_playbook"
+  },
+  {
+   "id": 24,
+   "persona": "manager",
+   "prompt": "Add a policy document called returns-2027 that says: 1. Returns are accepted within 14 days.",
+   "expect_tool": "add_policy_document",
+   "expect_args": {
+    "document_id": "returns-2027"
+   }
+  },
+  {
+   "id": 25,
+   "persona": "manager",
+   "prompt": "Import these orders in the background:\ncustomer_id,ordered_on,product_id,quantity\n1,2026-12-01,2,5\n2,2026-12-02,3,1",
+   "expect_tool": "bulk_import_orders"
+  },
+  {
+   "id": 26,
+   "persona": "manager",
+   "prompt": "How is my bulk import going?",
+   "expect_tool": "get_import_status"
+  },
+  {
+   "id": 27,
+   "persona": "manager",
+   "prompt": "Generate the 2026 sales report.",
+   "expect_tool": "generate_sales_report",
+   "expect_any_of": [
+    "generate_sales_report",
+    "start_sales_report"
+   ],
+   "expect_args": {
+    "year": 2026
+   }
+  },
+  {
+   "id": 28,
+   "persona": "manager",
+   "prompt": "What is the status of sales report run 3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42?",
+   "expect_tool": "get_report_status",
+   "expect_args": {
+    "run_id": "3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42"
+   }
+  },
+  {
+   "id": 29,
+   "persona": "manager",
+   "prompt": "Approve sales report run 3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42 so it is published.",
+   "expect_tool": "approve_report",
+   "expect_args": {
+    "run_id": "3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42"
+   }
+  },
+  {
+   "id": 30,
+   "persona": "manager",
+   "prompt": "Has anything happened in the company since I last looked? Any new orders?",
+   "expect_tool": "list_recent_events"
+  }
+ ]
+}

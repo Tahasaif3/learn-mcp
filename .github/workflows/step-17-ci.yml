@@ -1,0 +1,79 @@
+# CI for step 17 (testing, evals and observability). It runs on every push to this step's folder, and on pull requests
+# inside the fork. Three jobs: the architecture check (no secrets needed), the type check, and the tests, with the
+# cross-tenant suite as its own step so a leak shows up as its own red line.
+#
+# The tests use a real Postgres (the Neon branch named in the secrets below), never a mock. They need four secrets, set
+# once in the fork under Settings > Secrets and variables > Actions. A pull request from another repository never gets
+# them, so a stranger's change cannot read them.
+name: step-17-ci
+
+on:
+  push:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-ci.yml"
+  pull_request:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-17-testing-and-observability
+
+concurrency:
+  group: step-17-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  architecture:
+    name: Architecture check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-architecture.sh
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  tests:
+    name: Tests (Workers runtime, real Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [architecture]
+    env:
+      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      TEST_ENTERPRISE_DATABASE_URL: ${{ secrets.TEST_ENTERPRISE_DATABASE_URL }}
+      TEST_CONNECTOR_DATABASE_URL: ${{ secrets.TEST_CONNECTOR_DATABASE_URL }}
+      TEST_CONNECTOR_ENTERPRISE_URL: ${{ secrets.TEST_CONNECTOR_ENTERPRISE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - run: npx wrangler types
+      # The cross-tenant suite first and on its own line: guessed ids, the tenant router, row-level security with no
+      # WHERE clause, per-company search, and the tenant helpers.
+      - name: Cross-tenant suite
+        run: npx vitest run test/tenancy test/rls.test.ts test/tenant.test.ts
+      # Everything else (the security tests R1 to R14 included, which hold the cross-company and stale-authority proofs).
+      - name: The rest of the suite
+        run: npx vitest run --exclude "test/tenancy/**" --exclude test/rls.test.ts --exclude test/tenant.test.ts

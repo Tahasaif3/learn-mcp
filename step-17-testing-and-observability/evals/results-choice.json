@@ -1,0 +1,278 @@
+{
+ "model": "claude-sonnet-5-6",
+ "run_at": "2026-12-28T21:59:38.478Z",
+ "passed": 30,
+ "total": 30,
+ "results": [
+  {
+   "id": 1,
+   "persona": "staff",
+   "expected": "list_orders",
+   "chose": "list_orders",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 2,
+   "persona": "manager",
+   "expected": "get_sales_summary",
+   "chose": "get_sales_summary",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 3,
+   "persona": "manager",
+   "expected": "get_sales_summary or answer_business_question",
+   "chose": "answer_business_question",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 4,
+   "persona": "manager",
+   "expected": "answer_business_question or get_sales_summary",
+   "chose": "answer_business_question",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 5,
+   "persona": "staff",
+   "expected": "show_order_form",
+   "chose": "show_order_form",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 6,
+   "persona": "staff",
+   "expected": "create_order",
+   "chose": "create_order",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 7,
+   "persona": "staff",
+   "expected": "add_to_draft",
+   "chose": "add_to_draft",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 8,
+   "persona": "staff",
+   "expected": "view_draft",
+   "chose": "view_draft",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 9,
+   "persona": "staff",
+   "expected": "submit_draft",
+   "chose": "submit_draft",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 10,
+   "persona": "staff",
+   "expected": "clear_draft",
+   "chose": "clear_draft",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 11,
+   "persona": "staff",
+   "expected": "search_sales_policy",
+   "chose": "search_sales_policy",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 12,
+   "persona": "staff",
+   "expected": "show_task_status",
+   "chose": "show_task_status",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 13,
+   "persona": "staff",
+   "expected": "find_products",
+   "chose": "find_products",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 14,
+   "persona": "manager",
+   "expected": "describe_schema",
+   "chose": "describe_schema",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 15,
+   "persona": "manager",
+   "expected": "compare_designs",
+   "chose": "compare_designs",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 16,
+   "persona": "manager",
+   "expected": "list_my_companies",
+   "chose": "list_my_companies",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 17,
+   "persona": "manager",
+   "expected": "get_company_settings",
+   "chose": "get_company_settings",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 18,
+   "persona": "manager",
+   "expected": "update_company_settings",
+   "chose": "update_company_settings",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 19,
+   "persona": "manager",
+   "expected": "list_company_members",
+   "chose": "list_company_members",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 20,
+   "persona": "manager",
+   "expected": "invite_member",
+   "chose": "invite_member",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 21,
+   "persona": "manager",
+   "expected": "remove_member",
+   "chose": "remove_member",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 22,
+   "persona": "staff",
+   "expected": "get_company_playbook",
+   "chose": "get_company_playbook",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 23,
+   "persona": "manager",
+   "expected": "update_company_playbook",
+   "chose": "update_company_playbook",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 24,
+   "persona": "manager",
+   "expected": "add_policy_document",
+   "chose": "add_policy_document",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 25,
+   "persona": "manager",
+   "expected": "bulk_import_orders",
+   "chose": "bulk_import_orders",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 26,
+   "persona": "manager",
+   "expected": "get_import_status",
+   "chose": "get_import_status",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 27,
+   "persona": "manager",
+   "expected": "generate_sales_report or start_sales_report",
+   "chose": "generate_sales_report",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 28,
+   "persona": "manager",
+   "expected": "get_report_status",
+   "chose": "get_report_status",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 29,
+   "persona": "manager",
+   "expected": "approve_report",
+   "chose": "approve_report",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 30,
+   "persona": "manager",
+   "expected": "list_recent_events",
+   "chose": "list_recent_events",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  }
+ ]
+}
