@@ -1,0 +1,59 @@
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-14",
+  "main": "src/index.ts",
+  // The newest date this Wrangler version's local runtime accepts (today in UTC is later). A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // Sign-in data only: users, sessions, companies, invitations, OAuth clients and signing keys.
+  // SHARED with Step 13 on purpose: the free plan allows 10 D1 databases and Steps 4 to 13 use all of them. Because the
+  // token signing keys in this database are encrypted with BETTER_AUTH_SECRET, Step 14 uses the same secret as Step 13.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "d51311c4-fb72-4bee-8151-869e76921496",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-company settings are cached here under org:<orgId>:settings (tenant-scoped keys only).
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "033e985ca20944b2be7fdf15d5c28363" }],
+  // One Hyperdrive config per database, query caching OFF on each so a cached result can never
+  // cross companies (book 19.9). HYPERDRIVE is the shared database; HYPERDRIVE_ENTERPRISE is the
+  // dedicated database of the enterprise company. The Worker holds no connection string.
+  // Local: tests and `wrangler dev` read CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> from .dev.vars.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "f33ca59735ba44799104244ef5821256" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "c02dabb072a54e83960299ea4a4b049e" }
+  ],
+  // Workers AI: bge-m3 makes the 1,024-number embeddings for search by meaning (src/embedder.ts).
+  "ai": { "binding": "AI" },
+  // One UserState object per signed-in user (src/user-state.ts): the draft order and the rate-limit log.
+  // SQLite-backed storage (new_sqlite_classes) is the kind the free plan allows.
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Background bulk imports (src/imports.ts). The Worker is the producer (bulk_import_orders) and the consumer
+  // (queue() in src/index.ts). The step number is in the names so a later step that copies this config cannot
+  // take this step's messages: a queue has one consumer.
+  "queues": {
+    "producers": [{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-14-order-imports" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-14-order-imports",
+        "max_batch_size": 5, // up to 5 messages (250 rows) per call of queue()
+        "max_batch_timeout": 2, // or whatever has arrived after 2 seconds
+        "max_retries": 3, // then the message goes to the dead-letter queue
+        "retry_delay": 10, // seconds before a retry, so a slow database can recover
+        "dead_letter_queue": "learn-mcp-step-14-order-imports-dlq"
+      },
+      // Without this consumer, dead messages would sit for four days and then be deleted, and their imports would never finish.
+      { "queue": "learn-mcp-step-14-order-imports-dlq", "max_batch_size": 10, "max_batch_timeout": 2, "max_retries": 2 }
+    ]
+  },
+  // Durable jobs (src/reports.ts). The Workflow class lives in this same Worker, which also serves /mcp.
+  // The name has the step number so a later step that copies this config does not share its instances.
+  "workflows": [{ "name": "learn-mcp-step-14-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+  // Skill files are Markdown: bundle them as text so the Worker can serve them (src/skills.ts).
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-14.taha-mcp.workers.dev" }
+}

@@ -1,0 +1,6 @@
+# Returns
+1. Unopened goods may be returned within 30 days of delivery for a full refund.
+2. Opened or used goods are taken back only if they are faulty, and only within 14 days.
+3. The customer pays return shipping unless the goods arrived damaged or wrong.
+4. Refunds go to the original payment method within 5 working days of receiving the goods.
+5. Perishable goods such as juice and tea cannot be returned.
