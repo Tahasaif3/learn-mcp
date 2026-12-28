@@ -64,6 +64,13 @@ Evidence and screenshots are described in OBSERVABILITY.md. One trace I read in 
 | Live check | list of recent orders and the monthly chart worked | "Show my 3 most recent orders, then show sales by month" worked |
 | Browser level (VERIFICATION.md) | not allowed on claude.ai by the extension, so I ran the prompts by hand | driven with Claude in Chrome |
 
+## CI
+
+The workflow runs on every push to this folder: the architecture check, the type check, then the tests with the cross-tenant suite as its own step. The first run failed and the third passed (run 52405780510, 6 min 2 s, all three jobs green; the screenshots show it). The two failures were real findings, both in how CI differs from my machine:
+
+- **Type check:** `wrangler types` learns the secret names from the git-ignored `.dev.vars`, so in CI `BETTER_AUTH_SECRET` and `REQUEST_STATE_SECRET` were missing from the `Env` type. The job now copies `.dev.vars.example` (placeholders only) first.
+- **Two security tests:** the suite ran in 160 s on CI against about 21 minutes on my machine, so one test user used up its 20 writes a minute and the next call was refused ("Rate limit reached"). The server was right; the tests shared one user. The two groups now use a fresh admin each.
+
 ## Problems hit
 
 - **The first browser run of the oracle failed for three of ten cases, and the fault was in my run, not the server.** In three chats the `@Stockroom Observability` mention was typed but not turned into a plugin chip, so ChatGPT answered without calling the Worker and gave figures that stopped at order 203. I found it by asking for the tool call by name while `wrangler tail` ran (the server's answer matched my SQL), then saw the chip missing in those three chats. The re-run matched. Rule now: a result counts only if the chip shows and the log has a `tool_call` line.
