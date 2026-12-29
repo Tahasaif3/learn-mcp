@@ -61,3 +61,14 @@ The Step 17 results (a first run with three harness mismatches, then a re-run) a
 **What this does not show.** The comparison on staging is of a copy of the company's data, not of the enterprise database. Case 10's "211, not 212" distinguishes this company from the shared company on the same Neon branch, but staging has no second database, so it is not a test of the dedicated tier. The cross-tenant suite is the proof of isolation.
 
 No case was expected to fail this time. The Step 17 first run already showed the comparison can fail.
+
+## Production writes made by the cross-client run (30 December 2026)
+
+The ChatGPT run of `TEST-PLAN.md` on production wrote to the oracle company (Stockroom Enterprise Retail). The answers above (the user's, frozen 29 December 2026) are **not changed**; the app now differs from them for these reasons, and the staging check above (a copy of the frozen data) stays valid:
+
+- order #212 (customer 1, product 1, quantity 2, dated 30 Dec 2026) from `create_order`;
+- order #213 (customer 1, product 1, quantity 1, dated 30 Dec 2026) from `submit_draft`;
+- two orders from a CSV import (customer 1 product 1, customer 2 product 2, quantity 1 each, dated 30 Dec 2026);
+- two 2026 report runs, not approved or published; the threshold saved again at the same value.
+
+Production now shows 2026 revenue 10,729.30 and 214 orders in the report (the oracle: 10,710.50 and 210). Re-freezing the oracle on the new data is the user's decision and their own answers.

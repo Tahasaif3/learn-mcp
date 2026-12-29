@@ -2,9 +2,50 @@
 
 **Reviewed:** the working tree before the Step 18 commit (nothing is committed yet), diffed against Step 17's folder, `plan.md`, `ARCHITECTURE.md`, `VERIFICATION.md`, and the local results of the required checks. The reviewer did not merge, deploy or approve anything.
 
-**Verdict: production is NOT approved yet.** No blocking defect was found in the code or config, but required checks are still open, and a blocking item about `VERIFICATION.md` stays open until the commit exists.
+**Verdict when first written (29 December): production is NOT approved yet.** The update below, dated 30 December, replaces it.
 
-## Required checks
+**Verdict when first written, detail:** No blocking defect was found in the code or config, but required checks are still open, and a blocking item about `VERIFICATION.md` stays open until the commit exists.
+
+## Update, 30 December 2026: after CI, the release and the client checks
+
+**Verdict: production was approved and released, with no blocking finding open.** Released commit `0a514a3bfabb743972122b1d9a1e8ecdd7443600`, Worker version `d0ccd5b1`; CI run `52595091983`. The approval was the reviewer-gated GitHub environment `production`; I did not approve it for the user.
+
+| Check | State now |
+| --- | --- |
+| Architecture check A1 to A5, type check | Green in CI on `0a514a3` |
+| Tests with the cross-tenant suite as its own step | Green. One failure of `events.test.ts` on the first attempt (timing race), re-run green; **recorded as a known flaky test, to fix in its own change** |
+| Release config check | Passes for staging and production |
+| Smoke test on staging | Green in CI |
+| Cross-tenant suite on the staging branch | Green in CI (staging-environment `TEST_*` secrets point at the staging Neon branch) |
+| Eval gate (30 of 30) | Green in CI |
+| Oracle and browser check on staging; `VERIFICATION.md` names the commit | Done: 10 of 10; the commit is named |
+| Production smoke at 10 and 100 percent | Green (twice, plus after a rollback and a roll-forward) |
+
+Findings from the first review, now:
+- [blocking, closed] `VERIFICATION.md` names the commit; CI ran and is green.
+- [important, closed] `NOTES.md` exists and carries "what to watch".
+- [important, closed] the two environments hold their own Cloudflare tokens (staging and production secrets set separately; the production environment needs a reviewer to deploy).
+- [important, still accepted] G1, G2 (see `plan.md`, `VERIFICATION.md`).
+- [minor, still open] no automatic check of the log result values after a release.
+
+New findings:
+- [important] The CI `tests` job (and Steps 10 to 17) write test companies into the `step-10` Neon branch, which is production's data branch. Not changed in this release; a dedicated test branch would fix it (Neon is at 8 of 10 branches).
+- [important] Two screenshots I took during setup showed a Cloudflare token and a GitHub secret field. Neither was used or repeated. The staging token must still be rolled and the first token deleted: **open, owner: Taha**.
+- [minor] Flaky `events.test.ts` (above).
+- [minor] The sales chart widget labels amounts with `# Review of the Step 18 release (against `REVIEW.md`, 29 December 2026)
+
+**Reviewed:** the working tree before the Step 18 commit (nothing is committed yet), diffed against Step 17's folder, `plan.md`, `ARCHITECTURE.md`, `VERIFICATION.md`, and the local results of the required checks. The reviewer did not merge, deploy or approve anything.
+
+**Verdict when first written (29 December): production is NOT approved yet.** The update below, dated 30 December, replaces it.
+
+**Verdict when first written, detail:** No blocking defect was found in the code or config, but required checks are still open, and a blocking item about `VERIFICATION.md` stays open until the commit exists.
+ although the company currency is PKR.
+- [minor] Claude shows the server's confirmation steps as "Failed" on the tool chip (the log says `needs_confirmation`). Client behaviour, no server change.
+- [minor] One unexplained `error/failed` log line for `bulk_import_orders` in the ChatGPT run (not repeated in the Claude run); the import itself finished. To investigate.
+- [minor] `search_sales_policy` could not be shown citing a document in either test company (neither has policy documents); the abstention is correct.
+- [minor] The rollback was rehearsed with smoke tests only.
+
+## Required checks (as first written on 29 December)
 
 | Check | State |
 | --- | --- |
