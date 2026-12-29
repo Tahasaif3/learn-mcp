@@ -1,0 +1,6 @@
+# Discounts
+1. Store staff may give a discount of up to 5% on any sale without approval.
+2. A discount above 5% and up to 10% needs approval from the store manager.
+3. No discount above 10% is allowed on any sale.
+4. Loyalty members receive an automatic 3% discount on every purchase.
+5. Discounts never apply to gift cards or clearance stock.

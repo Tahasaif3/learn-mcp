@@ -1,0 +1,185 @@
+# CI and release pipeline for step 18. On every push to this step's folder: the architecture check, the type check and the
+# tests (the cross-tenant suite as its own step). On a push to main it then RELEASES, in this order, and stops at the first red:
+#
+#   test jobs -> deploy to STAGING -> verify staging (smoke test, cross-tenant suite on the staging branch, eval gate)
+#             -> MANUAL APPROVAL (the GitHub environment "production" has a required reviewer) -> upload a version of production,
+#                send 10 percent of traffic to it, smoke test, then 100 percent.
+#
+# Roll back with:  cd step-18-deploy-and-test && npx wrangler rollback   (see RELEASE.md)
+#
+# One-time setup in the fork (Settings), done by the person, never by an agent:
+#   Secrets (repository):  TEST_DATABASE_URL, TEST_ENTERPRISE_DATABASE_URL, TEST_CONNECTOR_DATABASE_URL, TEST_CONNECTOR_ENTERPRISE_URL
+#                          (the same four as step 17: the test branch)
+#   Environment "staging":     CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, EVAL_ANTHROPIC_API_KEY (a key used only for evals),
+#                              and the same four TEST_* names pointing at the STAGING Neon branch (they override the repository ones)
+#   Environment "production":  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and Required reviewers = yourself
+# Environment secrets are only given to a job that names that environment, so the production token is not visible to the tests.
+name: step-18-ci
+
+on:
+  push:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-18-deploy-and-test
+
+env:
+  STAGING_URL: https://learn-mcp-step-18-staging.taha-mcp.workers.dev
+  PRODUCTION_URL: https://learn-mcp-step-18.taha-mcp.workers.dev
+
+jobs:
+  architecture:
+    name: Architecture check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-architecture.sh
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      # `wrangler types` learns the secret names from .dev.vars (git-ignored). The example holds placeholders only.
+      - run: cp .dev.vars.example .dev.vars
+      - run: npm run typecheck
+
+  tests:
+    name: Tests (Workers runtime, real Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [architecture]
+    env:
+      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      TEST_ENTERPRISE_DATABASE_URL: ${{ secrets.TEST_ENTERPRISE_DATABASE_URL }}
+      TEST_CONNECTOR_DATABASE_URL: ${{ secrets.TEST_CONNECTOR_DATABASE_URL }}
+      TEST_CONNECTOR_ENTERPRISE_URL: ${{ secrets.TEST_CONNECTOR_ENTERPRISE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - run: npx wrangler types
+      - name: Cross-tenant suite
+        run: npx vitest run test/tenancy test/rls.test.ts test/tenant.test.ts
+      - name: The rest of the suite
+        run: npx vitest run --exclude "test/tenancy/**" --exclude test/rls.test.ts --exclude test/tenant.test.ts
+
+  # ---------------------------------------------------------------------------------------------- release: only from main
+  deploy-staging:
+    name: Deploy to staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [typecheck, tests]
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency: { group: step-18-staging, cancel-in-progress: false }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Refuse a config with a placeholder or a shared resource
+        run: bash scripts/check-release-config.sh staging
+      - run: npm run build:widgets
+      - run: npx wrangler deploy --env staging
+
+  verify-staging:
+    name: Verify staging (smoke, cross-tenant suite, eval gate)
+    needs: [deploy-staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: staging
+    env:
+      # In the staging environment these four point at the staging Neon branch, so the suite runs against staging's data.
+      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      TEST_ENTERPRISE_DATABASE_URL: ${{ secrets.TEST_ENTERPRISE_DATABASE_URL }}
+      TEST_CONNECTOR_DATABASE_URL: ${{ secrets.TEST_CONNECTOR_DATABASE_URL }}
+      TEST_CONNECTOR_ENTERPRISE_URL: ${{ secrets.TEST_CONNECTOR_ENTERPRISE_URL }}
+      # A key used only for the evals, so it can be switched off without stopping anything else.
+      ANTHROPIC_API_KEY: ${{ secrets.EVAL_ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - run: npx wrangler types
+      - name: Smoke test staging (no sign-in, no secret)
+        run: bash scripts/smoke.sh "$STAGING_URL"
+      - name: Cross-tenant suite on the staging branch
+        run: npx vitest run test/tenancy test/rls.test.ts test/tenant.test.ts
+      # Choice-only eval through the Claude API. evals/baseline.json is the lowest pass count a release may have:
+      # below it this step fails and nothing reaches production.
+      - name: Eval gate
+        run: npm run evals
+
+  deploy-production:
+    name: Deploy to production (after approval)
+    needs: [verify-staging]
+    runs-on: ubuntu-latest
+    # The environment "production" has a required reviewer: the job waits here until a person approves.
+    environment: production
+    concurrency: { group: step-18-production, cancel-in-progress: false }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Refuse a config with a placeholder or a shared resource
+        run: bash scripts/check-release-config.sh production
+      - run: npm run build:widgets
+      # The first ever production deploy is done once by hand with `npm run deploy:production`: a version can only be
+      # uploaded to a Worker that already exists.
+      - name: Upload a new version (it gets no traffic yet)
+        run: npx wrangler versions upload --message "${{ github.sha }}"
+      - name: Send 10 percent of traffic to the new version
+        run: |
+          VERSION_ID=$(node -e 'const l=require("fs").readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH,"utf8").trim().split("\n").map(JSON.parse).reverse().find(e=>e.type==="version-upload"); console.log(l.version_id)')
+          echo "VERSION_ID=$VERSION_ID" >> "$GITHUB_ENV"
+          # The version serving traffic now keeps 90 percent. Only its id is read: the status output also holds an email, which must not reach the log.
+          CURRENT_ID=$(npx wrangler deployments status --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("{")));console.log(j.versions.sort((a,b)=>b.percentage-a.percentage)[0].version_id)})')
+          echo "CURRENT_ID=$CURRENT_ID" >> "$GITHUB_ENV"
+          npx wrangler versions deploy "$CURRENT_ID@90%" "$VERSION_ID@10%" --yes
+      - name: Smoke test production at 10 percent
+        run: bash scripts/smoke.sh "$PRODUCTION_URL"
+      - name: Send 100 percent of traffic to the new version
+        run: npx wrangler versions deploy "$VERSION_ID@100%" --yes
+      - name: Smoke test production at 100 percent
+        run: bash scripts/smoke.sh "$PRODUCTION_URL"

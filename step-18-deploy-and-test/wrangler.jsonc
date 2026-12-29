@@ -1,0 +1,266 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Step 18: two environments from one file.
+  //   - The top level is PRODUCTION: Worker "learn-mcp-step-18", the URL I submit.
+  //   - env.staging is STAGING: Worker "learn-mcp-step-18-staging" (Wrangler adds the suffix to the name).
+  //   - dev is the laptop and the tests: `wrangler dev` and vitest use local simulations and the connection strings in .dev.vars.
+  // Wrangler does NOT inherit bindings between environments, so staging lists every binding again, each with its OWN
+  // resource. Nothing is shared between staging and production: a staging test can never touch a production setting.
+  // A value that reads REPLACE_... is a resource that does not exist yet; a deploy with it fails on purpose
+  // (scripts/check-release-config.sh, which CI runs, refuses to deploy while one is left).
+  "name": "learn-mcp-step-18",
+  "main": "src/index.ts",
+  // The newest date this Wrangler version's local runtime accepts (today in UTC is later). A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // Skill files are Markdown: bundle them as text so the Worker can serve them (src/skills.ts).
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.md"
+      ],
+      "fallthrough": true
+    }
+  ],
+  // The workers.dev address stays on (it is the URL each client connects to). Preview URLs stay OFF: they would give every
+  // uploaded version its own public address, including versions that have not been through the release gate.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Workers Logs (the JSON line for each tool call, src/observe.ts) and traces (a span per tool call, database
+  // transaction, queue send and Workflow start). Every request is kept for now: this server is small, and a
+  // sampling rate below 1 would hide the one call a person reports. Lower head_sampling_rate when traffic grows.
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  // A custom domain, once I own one on Cloudflare. Not attached in this step (workers.dev is used), so it stays commented out:
+  // "routes": [{ "pattern": "mcp.example.com", "custom_domain": true }],
+  // ---------------------------------------------------------------- PRODUCTION (top level)
+  // Sign-in data only: users, sessions, companies, invitations, OAuth clients and signing keys.
+  // SHARED with Step 13 on purpose (Steps 14 to 17 did the same): the free plan allows 10 D1 databases and all are used.
+  // The token signing keys in this database are encrypted with BETTER_AUTH_SECRET, so production uses the same secret as Step 13.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "d51311c4-fb72-4bee-8151-869e76921496",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-company settings are cached here under org:<orgId>:settings (tenant-scoped keys only). New in Step 18, production's own.
+  "kv_namespaces": [
+    {
+      "binding": "SETTINGS",
+      "id": "2d4919174b8d41f8ab2d84e2254e5e3e"
+    }
+  ],
+  // One Hyperdrive config per database, query caching OFF on each so a cached result can never cross companies (book 19.9).
+  // HYPERDRIVE is the shared database; HYPERDRIVE_ENTERPRISE is the dedicated database of the enterprise company.
+  // Production keeps the two configs of Steps 10 to 17 (Neon branch step-10). The Worker holds no connection string.
+  // Local: tests and `wrangler dev` read CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> from .dev.vars.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "f33ca59735ba44799104244ef5821256"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "c02dabb072a54e83960299ea4a4b049e"
+    }
+  ],
+  // Workers AI: bge-m3 makes the 1,024-number embeddings for search by meaning (src/embedder.ts).
+  "ai": {
+    "binding": "AI"
+  },
+  // One UserState object per signed-in user (src/user-state.ts): the draft order and the rate-limit log.
+  // SQLite-backed storage (new_sqlite_classes) is the kind the free plan allows.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "UserState"
+      ]
+    }
+  ],
+  // Background bulk imports (src/imports.ts) and the events relay (src/events.ts). The Worker is the producer and the
+  // consumer. The environment is in the names because a queue has one consumer: staging must never take production's messages.
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS",
+        "queue": "learn-mcp-step-18-order-imports"
+      },
+      {
+        "binding": "EVENTS",
+        "queue": "learn-mcp-step-18-events"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-18-order-imports",
+        "max_batch_size": 5, // up to 5 messages (250 rows) per call of queue()
+        "max_batch_timeout": 2, // or whatever has arrived after 2 seconds
+        "max_retries": 3, // then the message goes to the dead-letter queue
+        "retry_delay": 10, // seconds before a retry, so a slow database can recover
+        "dead_letter_queue": "learn-mcp-step-18-order-imports-dlq"
+      },
+      // Without this consumer, dead messages would sit for four days and then be deleted, and their imports would never finish.
+      {
+        "queue": "learn-mcp-step-18-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 2
+      },
+      {
+        "queue": "learn-mcp-step-18-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 1, // publish within a second of the order
+        "max_retries": 3,
+        "retry_delay": 5,
+        "dead_letter_queue": "learn-mcp-step-18-events-dlq"
+      },
+      // Nothing is lost when a relay message dies: the rows stay in the outbox and the next poll sends the message again.
+      {
+        "queue": "learn-mcp-step-18-events-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 2
+      }
+    ]
+  },
+  // Durable jobs (src/reports.ts). The Workflow class lives in this same Worker, which also serves /mcp.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-18-sales-report",
+      "binding": "SALES_REPORT",
+      "class_name": "SalesReportWorkflow"
+    }
+  ],
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-18.taha-mcp.workers.dev"
+  },
+  "env": {
+    // ------------------------------------------------------------ STAGING
+    // Staging's own: the KV namespace, the queues, the Workflow, the Durable Object, the shared-database Hyperdrive config (on the
+    // Neon branch step-18-staging, a copy of step-10 made for this step) and the secret REQUEST_STATE_SECRET.
+    // TWO KNOWN GAPS, both because the free plan is full (10 of 10 D1 databases and 10 of 10 Hyperdrive configs) and every earlier
+    // step must stay deployed. They are listed in plan.md, REVIEW.md and scripts/check-release-config.sh, and in NOTES.md:
+    //   G1. Staging uses production's sign-in D1 (learn-mcp-step-13-auth), so users, companies and sign-in keys are shared
+    //       between staging and production, and staging needs the same BETTER_AUTH_SECRET.
+    //   G2. Staging has no HYPERDRIVE_ENTERPRISE binding, so a company on the dedicated tier fails closed there ("No database is
+    //       configured for HYPERDRIVE_ENTERPRISE") and staging checks the shared tier only. It must NEVER be bound to
+    //       production's enterprise config: staging tests would then write to production's dedicated data.
+    "staging": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "learn-mcp-step-13-auth",
+          "database_id": "d51311c4-fb72-4bee-8151-869e76921496",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "SETTINGS",
+          "id": "bdc3ee4db308461685eda69d0e89bfee"
+        }
+      ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "9f6a29d3cf3b447c9f8a3b4119388b00"
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_sqlite_classes": [
+            "UserState"
+          ]
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS",
+            "queue": "learn-mcp-step-18-staging-order-imports"
+          },
+          {
+            "binding": "EVENTS",
+            "queue": "learn-mcp-step-18-staging-events"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "learn-mcp-step-18-staging-order-imports",
+            "max_batch_size": 5,
+            "max_batch_timeout": 2,
+            "max_retries": 3,
+            "retry_delay": 10,
+            "dead_letter_queue": "learn-mcp-step-18-staging-order-imports-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-18-staging-order-imports-dlq",
+            "max_batch_size": 10,
+            "max_batch_timeout": 2,
+            "max_retries": 2
+          },
+          {
+            "queue": "learn-mcp-step-18-staging-events",
+            "max_batch_size": 10,
+            "max_batch_timeout": 1,
+            "max_retries": 3,
+            "retry_delay": 5,
+            "dead_letter_queue": "learn-mcp-step-18-staging-events-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-18-staging-events-dlq",
+            "max_batch_size": 10,
+            "max_batch_timeout": 2,
+            "max_retries": 2
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "learn-mcp-step-18-staging-sales-report",
+          "binding": "SALES_REPORT",
+          "class_name": "SalesReportWorkflow"
+        }
+      ],
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-18-staging.taha-mcp.workers.dev"
+      }
+    }
+  }
+}
