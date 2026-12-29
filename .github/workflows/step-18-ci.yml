@@ -160,10 +160,11 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      # The runner context is not available in a job-level env block, so the path is set here for the later steps.
+      - uses: actions/checkout@v4
+      # After the checkout: the default working directory (the step folder) does not exist before it.
+      # The runner context is not available in a job-level env block, so the path is set in a step.
       - name: Where Wrangler writes its output file
         run: echo "WRANGLER_OUTPUT_FILE_PATH=$RUNNER_TEMP/wrangler-output.ndjson" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
