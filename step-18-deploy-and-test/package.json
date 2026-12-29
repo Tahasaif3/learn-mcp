@@ -16,7 +16,7 @@
     "eval:retrieval": "node scripts/eval-retrieval.ts",
     "build:widgets": "node scripts/build-widgets.mjs",
     "check:architecture": "bash scripts/check-architecture.sh",
-    "evals": "node --env-file=.dev.vars scripts/evals.ts",
+    "evals": "node --env-file-if-exists=.dev.vars scripts/evals.ts",
     "deploy:staging": "npm run build:widgets && bash scripts/check-release-config.sh staging && wrangler deploy --env staging",
     "deploy:production": "npm run build:widgets && bash scripts/check-release-config.sh production && wrangler deploy",
     "version:upload": "npm run build:widgets && bash scripts/check-release-config.sh production && wrangler versions upload",
