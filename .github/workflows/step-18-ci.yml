@@ -18,6 +18,9 @@ name: step-18-ci
 
 on:
   push:
+    # Branches only: a tag push (step-18-done) would start a second run on the same commit while the first is still using the
+    # shared test database, and the two runs would see each other's rows (this failed Step 17's tag run).
+    branches: ["**"]
     paths:
       - "step-18-deploy-and-test/**"
       - ".github/workflows/step-18-ci.yml"
@@ -66,6 +69,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: [architecture]
+    # One run at a time on the shared test branch: a second run waits instead of writing into the first one's data.
+    concurrency: { group: step-18-tests, cancel-in-progress: false }
     env:
       TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
       TEST_ENTERPRISE_DATABASE_URL: ${{ secrets.TEST_ENTERPRISE_DATABASE_URL }}
@@ -116,6 +121,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: staging
+    concurrency: { group: step-18-verify-staging, cancel-in-progress: false }
     env:
       # In the staging environment these four point at the staging Neon branch, so the suite runs against staging's data.
       TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
@@ -153,8 +159,10 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
     steps:
+      # The runner context is not available in a job-level env block, so the path is set here for the later steps.
+      - name: Where Wrangler writes its output file
+        run: echo "WRANGLER_OUTPUT_FILE_PATH=$RUNNER_TEMP/wrangler-output.ndjson" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
