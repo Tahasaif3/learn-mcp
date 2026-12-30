@@ -2,7 +2,7 @@ https://learn-mcp-step-19.taha-mcp.workers.dev/mcp
 
 # step-19-generative-ui-dashboard — notes
 
-**Status (30 December 2026): deployed (version 55d9ac74; the Claude numbers below were taken on the earlier 3f4b6988, before a third round of rewording that I have not yet rerun in Claude). ChatGPT chose the expected tool for 20 of 20 prompts; Claude for 17 of 20, plus 1 partial. Practice questions: 15 of 15. Reflection written.**
+**Status (30 December 2026): deployed (version 55d9ac74). ChatGPT chose the expected tool for 20 of 20 prompts; Claude for 20 of 20 (19 on the first attempt after the last change, and prompt 16 on a retry). Practice questions: 15 of 15. Reflection written.**
 
 Evidence for this step: [plan.md](plan.md) (the design I approved before any code), [TEST-PLAN.md](TEST-PLAN.md) (the 20 prompts in both clients), `claude.png` and `chatgpt.png`, `evals/dashboard-prompts.json` (the 20 prompts with their expected tool and screen).
 
@@ -38,7 +38,7 @@ Tests: 318 passed (295 in Step 18). One run had `events.test.ts` fail at set-up 
 
 | | |
 | --- | --- |
-| Worker | `learn-mcp-step-19` (`https://learn-mcp-step-19.taha-mcp.workers.dev`), versions `bb5eb5bd` then `3f4b6988` |
+| Worker | `learn-mcp-step-19` (`https://learn-mcp-step-19.taha-mcp.workers.dev`), versions `bb5eb5bd`, `3f4b6988`, then `55d9ac74` (current) |
 | KV | `learn-mcp-step-19-settings` (new) |
 | Queues | `learn-mcp-step-19-order-imports`, `-order-imports-dlq`, `-events`, `-events-dlq` (new) |
 | Workflow | `learn-mcp-step-19-sales-report` |
@@ -64,8 +64,9 @@ Details per prompt are in [TEST-PLAN.md](TEST-PLAN.md).
 
 - **ChatGPT: 20 of 20** chose the expected tool and screen.
 - **Claude, first run: 15 of 20, plus 1 partial.** Prompts 1, 2, 5 and 6 (period comparisons) were answered in words by `answer_business_question`, with the right numbers but no screen.
-- **What I changed:** I reworded two tool descriptions, ran the tests and redeployed. Prompts 5 and 6 then used `get_kpi_summary`.
-- **Claude, after the change: 17 of 20, plus 1 partial.** Prompts 1 and 2 (the plainest "how did we do" questions) still go to the text tool, and prompt 16 (the sales target) still ends in words. My free Claude messages ran out, so I stopped there instead of guessing a third wording.
+- **What I changed, round 1:** I reworded two tool descriptions (the KPI tool and the text tool), ran the tests and redeployed. Prompts 5 and 6 then used `get_kpi_summary`, which made it 17 of 20 plus 1 partial. Prompts 1 and 2, the plainest "how did we do" questions, still went to the text tool.
+- **What I changed, round 2:** I moved the routing rule to the first sentence of both descriptions ("the default screen for how did we do, how are sales, up or down" on the KPI tool; "words only, never the first choice for how did we do" on the text tool) and added to the playbook tool that a target should be followed by `get_kpi_summary`. Tests, deploy (version `55d9ac74`).
+- **Claude, after round 2: 19 of 20 on the first attempt, 20 of 20 with a retry of prompt 16.** Prompts 1 and 2 now show the KPI cards. Prompt 16 (the sales target) still ended in words on the first attempt, with the right numbers (December 850.70 against a target of 1,200, about 71%) and no cards. When I asked it again in the same chat, Claude called `get_kpi_summary` and showed the cards. So Claude is **19 of 20 on the first attempt and 20 of 20 with one retry**; a pass on a retry may not be stable, and a model can still pick the text tool on a bad day. My free Claude messages are limited, so I stopped there.
 - **A label bug found in the Claude run:** the cards said "compared with The quarter before". It now reads "the quarter before".
 
 What this says: a model can have the right data and still not draw the screen. The wording of the tool descriptions decides which tool it picks, and a client can pick differently from another one on the same server.
