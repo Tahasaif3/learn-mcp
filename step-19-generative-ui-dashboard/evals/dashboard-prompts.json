@@ -1,0 +1,200 @@
+{
+ "about": "20 realistic prompts for the Step 19 dashboard, as a sales manager or sales staff member would say them. Each has the tool the model should choose (expect_tool, or any of expect_any_of when two are reasonable), the arguments that must match (expect_args, only the listed keys are compared) and the widget that tool opens (expect_widget). Prompts 14 and 16 to 18 have no widget on purpose: starting a report, a policy, a playbook and a plain number are better answered in words. The task id in prompt 15 does not exist: the choice-only run executes no tool, and in the manual pass a Not found answer is the correct result.",
+ "prompts": [
+  {
+   "id": 1,
+   "persona": "manager",
+   "prompt": "How did we do last quarter?",
+   "expect_tool": "get_kpi_summary",
+   "expect_args": {
+    "period": "last_quarter"
+   },
+   "expect_widget": "kpi-dashboard"
+  },
+  {
+   "id": 2,
+   "persona": "manager",
+   "prompt": "Are sales up or down this month compared with last month?",
+   "expect_tool": "get_kpi_summary",
+   "expect_args": {
+    "period": "this_month"
+   },
+   "expect_widget": "kpi-dashboard"
+  },
+  {
+   "id": 3,
+   "persona": "manager",
+   "prompt": "Give me the headline numbers for last year.",
+   "expect_tool": "get_kpi_summary",
+   "expect_args": {
+    "period": "last_year"
+   },
+   "expect_widget": "kpi-dashboard"
+  },
+  {
+   "id": 4,
+   "persona": "manager",
+   "prompt": "Which products are growing fastest compared with the quarter before? Look at last quarter.",
+   "expect_tool": "get_kpi_summary",
+   "expect_args": {
+    "period": "last_quarter",
+    "breakdown": "product"
+   },
+   "expect_widget": "kpi-dashboard"
+  },
+  {
+   "id": 5,
+   "persona": "manager",
+   "prompt": "Which customers are buying less this year than they did last year?",
+   "expect_tool": "get_kpi_summary",
+   "expect_args": {
+    "period": "this_year",
+    "breakdown": "customer"
+   },
+   "expect_widget": "kpi-dashboard"
+  },
+  {
+   "id": 6,
+   "persona": "manager",
+   "prompt": "How much did we sell from 2026-03-01 to 2026-03-31, and how does that compare with the month before?",
+   "expect_tool": "get_kpi_summary",
+   "expect_args": {
+    "from_date": "2026-03-01",
+    "to_date": "2026-03-31"
+   },
+   "expect_widget": "kpi-dashboard"
+  },
+  {
+   "id": 7,
+   "persona": "manager",
+   "prompt": "Show me the sales forecast for next quarter.",
+   "expect_tool": "get_sales_forecast",
+   "expect_args": {
+    "months": 3
+   },
+   "expect_widget": "sales-chart"
+  },
+  {
+   "id": 8,
+   "persona": "manager",
+   "prompt": "Where are our sales heading over the next six months?",
+   "expect_tool": "get_sales_forecast",
+   "expect_args": {
+    "months": 6
+   },
+   "expect_widget": "sales-chart"
+  },
+  {
+   "id": 9,
+   "persona": "manager",
+   "prompt": "Chart my revenue by month.",
+   "expect_tool": "get_sales_summary",
+   "expect_args": {
+    "by": "month"
+   },
+   "expect_widget": "sales-chart"
+  },
+  {
+   "id": 10,
+   "persona": "manager",
+   "prompt": "Which customers bring in the most revenue? Show it as a chart.",
+   "expect_tool": "get_sales_summary",
+   "expect_args": {
+    "by": "customer"
+   },
+   "expect_widget": "sales-chart"
+  },
+  {
+   "id": 11,
+   "persona": "staff",
+   "prompt": "Show me my latest orders.",
+   "expect_tool": "list_orders",
+   "expect_widget": "orders-table"
+  },
+  {
+   "id": 12,
+   "persona": "staff",
+   "prompt": "List the orders of customer 3.",
+   "expect_tool": "list_orders",
+   "expect_args": {
+    "customer_id": 3
+   },
+   "expect_widget": "orders-table"
+  },
+  {
+   "id": 13,
+   "persona": "staff",
+   "prompt": "I want to enter a new order.",
+   "expect_tool": "show_order_form",
+   "expect_widget": "order-form"
+  },
+  {
+   "id": 14,
+   "persona": "manager",
+   "prompt": "Start the full sales report for 2026.",
+   "expect_tool": "start_sales_report",
+   "expect_args": {
+    "year": 2026
+   }
+  },
+  {
+   "id": 15,
+   "persona": "manager",
+   "prompt": "Open the task status screen for report task 3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42.",
+   "expect_tool": "show_task_status",
+   "expect_args": {
+    "task_id": "3f2a9c10-7b1e-4c55-9d2a-5a1b8e6f0c42"
+   },
+   "expect_widget": "task-status"
+  },
+  {
+   "id": 16,
+   "persona": "manager",
+   "prompt": "Are we ahead of our sales target?",
+   "expect_tool": "get_company_playbook",
+   "expect_any_of": [
+    "get_company_playbook",
+    "get_kpi_summary"
+   ]
+  },
+  {
+   "id": 17,
+   "persona": "staff",
+   "prompt": "What is our policy on returns?",
+   "expect_tool": "search_sales_policy"
+  },
+  {
+   "id": 18,
+   "persona": "manager",
+   "prompt": "What is our average order value?",
+   "expect_tool": "answer_business_question",
+   "expect_any_of": [
+    "answer_business_question",
+    "get_kpi_summary"
+   ],
+   "expect_args": {
+    "question": "average_order_value"
+   }
+  },
+  {
+   "id": 19,
+   "persona": "manager",
+   "prompt": "Compare revenue by product as a bar chart.",
+   "expect_tool": "get_sales_summary",
+   "expect_args": {
+    "by": "product"
+   },
+   "expect_widget": "sales-chart"
+  },
+  {
+   "id": 20,
+   "persona": "manager",
+   "prompt": "Give me this year in one view: revenue, orders and average order, each against last year.",
+   "expect_tool": "get_kpi_summary",
+   "expect_args": {
+    "period": "this_year"
+   },
+   "expect_widget": "kpi-dashboard"
+  }
+ ]
+}
