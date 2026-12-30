@@ -34,7 +34,7 @@ export function registerDashboardTools(server: McpServer, caller: Caller, data: 
     {
       title: "Key figures (KPI cards)",
       description:
-        "Headline figures for one period of your company: revenue, number of orders and average order value, each with its change in percent against the period before, as three KPI cards on screen. " +
+        "The default screen for 'how did we do', 'how are sales' and 'up or down': call this first for any question about how sales are going. Headline figures for one period of your company: revenue, number of orders and average order value, each with its change in percent against the period before, as three KPI cards on screen. " +
         "Use it for questions like 'how did we do last quarter / this month / this year', 'are sales up or down', 'give me the numbers', 'how are we against last year', 'which products are growing' or 'which customers are buying less'. " +
         "Prefer it over answer_business_question whenever the question compares one period with another. " +
         "period is one of this_month, last_month, this_quarter, last_quarter, this_year, last_year (default last_quarter), or give from_date and to_date together for your own dates. " +

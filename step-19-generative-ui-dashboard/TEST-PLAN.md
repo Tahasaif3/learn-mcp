@@ -13,7 +13,7 @@ Run on the deployed `learn-mcp-step-19` (30 December 2026), company **Stockroom 
 | Claude, first run | **15 of 20**, plus 1 partial | Prompts 1, 2, 5 and 6 answered in words from `answer_business_question`, with no KPI cards. Prompt 16 read the playbook but never opened the KPI cards. |
 | Claude, after I reworded two tool descriptions and redeployed | **17 of 20**, plus 1 partial | Prompts 5 and 6 now call `get_kpi_summary`. Prompts 1 and 2 still go to `answer_business_question`. Prompt 16 is unchanged. |
 
-The Claude free plan ran out of messages after the five reruns, so I did not try a third wording.
+The Claude free plan ran out of messages after the five reruns. I then reworded a third time (the routing rule now opens the descriptions of `get_kpi_summary` and `answer_business_question`, and `get_company_playbook` says to follow a target with `get_kpi_summary`) and deployed version `55d9ac74`. **Prompts 1, 2 and 16 have not been rerun in Claude since that change**, so the Claude numbers above are from before it.
 
 ## Per prompt
 

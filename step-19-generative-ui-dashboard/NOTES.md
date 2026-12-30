@@ -2,7 +2,7 @@ https://learn-mcp-step-19.taha-mcp.workers.dev/mcp
 
 # step-19-generative-ui-dashboard — notes
 
-**Status (30 December 2026): deployed (version 3f4b6988). ChatGPT chose the expected tool for 20 of 20 prompts; Claude for 17 of 20, plus 1 partial. Practice questions: 15 of 15. Reflection written.**
+**Status (30 December 2026): deployed (version 55d9ac74; the Claude numbers below were taken on the earlier 3f4b6988, before a third round of rewording that I have not yet rerun in Claude). ChatGPT chose the expected tool for 20 of 20 prompts; Claude for 17 of 20, plus 1 partial. Practice questions: 15 of 15. Reflection written.**
 
 Evidence for this step: [plan.md](plan.md) (the design I approved before any code), [TEST-PLAN.md](TEST-PLAN.md) (the 20 prompts in both clients), `claude.png` and `chatgpt.png`, `evals/dashboard-prompts.json` (the 20 prompts with their expected tool and screen).
 
