@@ -1,0 +1,31 @@
+BETTER_AUTH_SECRET=replace-with-32-or-more-random-characters
+BETTER_AUTH_URL=http://localhost:8787
+# Neon connection strings (owner role). Only scripts and tests use them; the deployed Worker
+# reaches Neon through Hyperdrive and holds no connection string.
+# DATABASE_URL: the shared database on the step-10 branch (Steps 10 to 17 share it, see NOTES.md) (npm run migrate, npm run seed).
+# ENTERPRISE_DATABASE_URL: the dedicated database of the enterprise company, same branch.
+# TEST_DATABASE_URL / TEST_ENTERPRISE_DATABASE_URL: the same two databases on the step-10-dev branch (tests write and clean up).
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+ENTERPRISE_DATABASE_URL=postgresql://user:password@host/enterprise_db?sslmode=require
+TEST_DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+TEST_ENTERPRISE_DATABASE_URL=postgresql://user:password@host/enterprise_db?sslmode=require
+# Hyperdrive local mode for `wrangler dev` (must include the password). One per binding:
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://…
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://…
+
+# Step 16: seals the confirmation state of destructive tools (HMAC). At least 32 bytes, its own value, never the same as BETTER_AUTH_SECRET.
+# Generate one with: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+REQUEST_STATE_SECRET=replace-with-a-long-random-value-of-at-least-32-bytes
+
+# Step 17, optional: the choice-only eval (npm run evals) calls the Claude API. Leave it out to run the manual pass instead.
+# ANTHROPIC_API_KEY=replace-with-your-own-key
+
+# Step 20: Stripe, TEST MODE ONLY. The server refuses a key that does not start with sk_test_ and any live-mode event.
+# On the deployed Worker, STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are secrets you set in your own terminal (never in a file that is committed).
+# The two price ids are not secret: they come from the products you make in Stripe's test mode.
+STRIPE_SECRET_KEY=sk_test_replace-with-your-test-key
+STRIPE_WEBHOOK_SECRET=whsec_replace-with-your-endpoint-signing-secret
+STRIPE_PRICE_PRO=price_replace-with-the-pro-price-id
+STRIPE_PRICE_TEAM=price_replace-with-the-team-price-id
+# "on" shows upgrade links and plan names; "off" keeps the limits but removes every mention of upgrading (a ChatGPT listing).
+UPGRADE_PROMPTS=on

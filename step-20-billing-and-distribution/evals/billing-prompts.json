@@ -1,0 +1,11 @@
+{
+ "about": "6 prompts for the Step 20 plan tools, as a company owner would say them, plus one that must NOT pick a plan tool. Each has the tool the model should choose (expect_tool), the arguments that must match (expect_args) and the widget that tool opens (expect_widget). upgrade_plan opens no screen on purpose: the payment happens on Stripe's page. Prompt 6 checks that a plain sales question is not stolen by get_my_plan.",
+ "prompts": [
+  { "id": 1, "persona": "manager", "prompt": "What plan are we on, and how much of this month's usage have we used?", "expect_tool": "get_my_plan", "expect_widget": "plan-status" },
+  { "id": 2, "persona": "staff", "prompt": "How many calls do we have left before we hit our limit?", "expect_tool": "get_my_plan", "expect_widget": "plan-status" },
+  { "id": 3, "persona": "manager", "prompt": "When does our usage count start again?", "expect_tool": "get_my_plan", "expect_widget": "plan-status" },
+  { "id": 4, "persona": "manager", "prompt": "We keep hitting our limit. Upgrade us to the Pro plan.", "expect_tool": "upgrade_plan", "expect_args": { "plan": "pro" } },
+  { "id": 5, "persona": "manager", "prompt": "Move our company to the Team plan, please.", "expect_tool": "upgrade_plan", "expect_args": { "plan": "team" } },
+  { "id": 6, "persona": "manager", "prompt": "How did we do last quarter compared with the one before?", "expect_tool": "get_kpi_summary", "expect_widget": "kpi-dashboard" }
+ ]
+}
