@@ -81,14 +81,14 @@ Commit: *(filled in after I commit; I tag `step-21-done` on it)*. Production Wor
 
 **What was not compared:** the tool's structured result (level 2 style, over MCP) for each case. I compared what the app showed to a person, not the raw tool output.
 
-**The oracle's cases and the client's acceptance tests:** the cases are my own picks, not yet taken from the classmate's five acceptance tests (`CLIENT.md` is empty). Re-map them after the interview.
+**The oracle's cases and the client's acceptance tests:** the cases were picked before the five acceptance tests were set, so they only partly match. My classmate accepted the tests as written and reported all five as passed (31 December 2026). The mapping is in `NOTES.md`; tests 4 and 5 have no oracle case.
 
 ## What this does not prove
 
 - **No staff user at level 3.** The refusals for a staff member (approving an order, a sale larger than the stock) are proven only at level 2, by tests.
 - **Claude at level 3** is my own hand run, recorded in `TEST-PLAN.md` and `claude.png`, not driven by an agent.
 - **Staging** was deployed and passes the smoke test (the server answers 401 with its own metadata), but I did not run the prompts on it.
-- **Oracle independence.** The six oracle answers come from SQL that Claude helped write and that I ran. They are not an independent check by someone who had never seen the app. The cases are not yet mapped to a real client's acceptance tests.
+- **Oracle independence.** The six oracle answers come from SQL that Claude helped write and that I ran. They are not an independent check by someone who had never seen the app. They only partly cover the five acceptance tests: none for orders by status or the approval limit.
 - **The release pipeline** (`.github/workflows/step-21-ci.yml`) is written and its config check passes locally, but it has never run on GitHub: it needs my secrets and environments there.
 - **Real volumes and live Stripe.** Seeded companies of 25 products; Stripe in test mode only. Nothing here says how it behaves with thousands of products or a real payment.
 - **The webhook** was registered and the secrets set. I did not pay with a test card in this step, so the plan change by webhook is proven by the tests of Step 20 and Step 21 (`test/billing.test.ts`), not on the deployed server.

@@ -159,7 +159,7 @@ Plans per company, as built: **Free $0** (500 calls, 20 heavy), **Pro $29 a mont
 
 **My reasoning:** the fixed costs are shared by every company, so one small company costs me cents of usage plus the Stripe fee. $29 covers that many times over, and the limits keep a runaway user from costing more than the plan. I would start at **$29 a month for a small stockroom (Pro)**, with a free tier of 500 calls so a client can try it, and quote **$99 for a company with several warehouses (Team)**.
 
-**This is my working, and the number is mine to confirm with the client.** `CLIENT.md` holds the price I proposed to the person playing the client and what they said. I have not talked to a client yet, so the price above is a suggestion, not a validated price.
+**This is my working, and the number is mine to confirm with the client.** `CLIENT.md` holds the price I proposed to the person playing the client and what they said. I presented the $29 price to the person playing the client on 31 December 2026. They said they would pay it for real use. That is one classmate playing a client, not a paying customer, so the price is not yet validated.
 
 ## 9. Setup steps for a new client company
 
@@ -206,6 +206,20 @@ Sign in as a manager of the retailer company. This is a list of what to do on sc
 - **Browser, Claude:** by hand in claude.ai (Incognito), as a manager of the distributor company: summary, stock table, a draft above the threshold and the plan screen all appeared and matched (`TEST-PLAN.md`, `claude.png`). My first two prompts carried a hint, so I reran them clean; Claude still chose the summary and the low-stock table.
 - **Evals:** **25 of 25** (31 December 2026, `claude-sonnet-5-6`); the release gate of 25 **passes** (section 10).
 - **Oracle:** six cases worked out by me in Neon (queries written with Claude's help, run by me) and compared with claude.ai: all 6 match; case 6 ("which products are out of stock") was partial at first because the tool had no out-of-stock filter, and matched after I added one. Details in `VERIFICATION.md` level 4. Mapping to `CLIENT.md` acceptance tests: *(mine, after the interview)*.
+
+### Oracle cases and acceptance tests
+
+**Name:** Taha Saif. The five tests are in `CLIENT.md` section 6: my classmate accepted them as written. My classmate reported all five as passed (31 December 2026).
+
+| Acceptance test | Oracle case | How well it is covered |
+| --- | --- | --- |
+| 1. How much Portland cement, and do we need more? | 3 (movements on D-CEM-50) | Partly: the app's answer to case 3 gave 140 bags against a reorder point of 200, but the case asks about movements |
+| 2. What should we reorder this week? | 4 (Indus Paint Co at or below the reorder point) | Partly: one supplier only, not the whole reorder list or its quantities |
+| 3. What is our stock worth? | 1 (stock value) | Fully |
+| 4. Which orders are waiting, and which are sent? | none | Not covered by an oracle case |
+| 5. Above what total must a manager approve? | none | Not covered by an oracle case |
+
+Cases 2 (top three sellers), 5 (another company's SKU) and 6 (out of stock) match none of the five tests. I keep 5 as the tenant isolation check and 6 as the empty-result check.
 
 ## 13. Practice questions
 
