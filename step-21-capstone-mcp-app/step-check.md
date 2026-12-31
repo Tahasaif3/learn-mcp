@@ -2,17 +2,13 @@
 
 Made by the work-checker skill (scripts/check.py). No AI: the same files always give the same report. Saved unedited; to change it, run the check again.
 
-**Read:** `step-21-capstone-mcp-app\README.md` (its Submission checklist); the files in `step-21-capstone-mcp-app`; git (tracked files, tags, changes); the live /mcp URL, called without signing in
+**Read:** `step-21-capstone-mcp-app\README.md` (its Submission checklist); the files in `step-21-capstone-mcp-app`; git (tracked files, tags, changes); `npm run typecheck`, `npm test` and the architecture check; the live /mcp URL, called without signing in
 
-## Exceptions to look into (22)
+## Exceptions to look into (21)
 
 - [ ] Files the step asks for: `cloudflare.config.ts` is missing
-- [ ] NOTES.md: no `Route:` line, or more than one route left in it (layout in docs/notes-template.md)
-- [ ] NOTES.md: no `Hours:` line with numbers (layout in docs/notes-template.md)
-- [ ] NOTES.md: no `Practice:` line: step 22's scorer reads it (not graded)
 - [ ] NOTES.md: no YouTube, Loom, Google Drive or Vimeo link: this step ends a milestone and needs its defence
 - [ ] NOTES.md: the capstone needs a defence and a demo video
-- [ ] Git: no package-lock.json committed: pin versions
 - [ ] Secrets: looks like a Postgres connection string with a password: if it is real and was ever committed, rotate it, then remove it
 - [ ] Secrets: looks like a Postgres connection string with a password: if it is real and was ever committed, rotate it, then remove it
 - [ ] Secrets: looks like a Postgres connection string with a password: if it is real and was ever committed, rotate it, then remove it
@@ -26,6 +22,9 @@ Made by the work-checker skill (scripts/check.py). No AI: the same files always 
 - [ ] The bootcamp's stack and tenancy rules (AGENTS.md): wrangler is still in package.json
 - [ ] The bootcamp's stack and tenancy rules (AGENTS.md): no compatibilityDate found
 - [ ] The bootcamp's stack and tenancy rules (AGENTS.md): 3 files import the driver: `step-21-capstone-mcp-app\src\db.ts`, `step-21-capstone-mcp-app\src\po-tools.ts`, `step-21-capstone-mcp-app\src\router.ts`
+- [ ] Typecheck, tests and architecture (--run): `npm typecheck` exited with code 127. What it said: [WinError 2] The system cannot find the file specified
+- [ ] Typecheck, tests and architecture (--run): `npm test` exited with code 127. What it said: [WinError 2] The system cannot find the file specified
+- [ ] Typecheck, tests and architecture (--run): scripts/check-architecture.sh exited with code 1: <3>WSL (10 - Relay) ERROR: CreateProcessCommon:881: execvpe(/bin/bash) failed: No such file or directory
 - [ ] The live server (--live): it answered HTTP 403, not 401: clients only start sign-in on a 401
 - [ ] The live server (--live): no `resource_metadata="…"` in the WWW-Authenticate header, so Claude and ChatGPT can't find where to sign in
 
@@ -51,9 +50,9 @@ Made by the work-checker skill (scripts/check.py). No AI: the same files always 
 | --- | --- |
 | NOTES.md starts with the live /mcp URL | yes |
 | The URL is this step's Worker | yes |
-| A Route line (one route kept) | **no**: no `Route:` line, or more than one route left in it (layout in docs/notes-template.md) |
-| An Hours line with your hours | **no**: no `Hours:` line with numbers (layout in docs/notes-template.md) |
-| Practice answers line (`Practice: 1 B, 2 D, …`) | **no**: no `Practice:` line: step 22's scorer reads it (not graded) |
+| A Route line (one route kept) | yes |
+| An Hours line with your hours | yes |
+| Practice answers line (`Practice: 1 B, 2 D, …`) | yes |
 | A defence video link | **no**: no YouTube, Loom, Google Drive or Vimeo link: this step ends a milestone and needs its defence |
 | Two video links (defence and demo) | **no**: the capstone needs a defence and a demo video |
 | Reflection: what you learned | yes |
@@ -70,9 +69,9 @@ Made by the work-checker skill (scripts/check.py). No AI: the same files always 
 | `.wrangler/` is not committed | yes |
 | `.cloudflare/` is not committed | yes |
 | `dist/` (build output) is not committed | yes |
-| A lockfile is committed | **no**: no package-lock.json committed: pin versions |
-| Tag step-21-done | not checked: not tagged yet: tag the commit in GitHub Desktop once the step is finished |
-| Everything is committed | not checked: 25 changed or new file(s) not committed yet (review them in GitHub Desktop) |
+| A lockfile is committed | yes |
+| Tag step-21-done | yes |
+| Everything is committed | yes |
 
 **Secrets**
 
@@ -119,11 +118,13 @@ Made by the work-checker skill (scripts/check.py). No AI: the same files always 
 | ARCHITECTURE.md is in the step | yes |
 | scripts/check-architecture.sh is in the step | yes |
 
-**Typecheck, tests and architecture**
+**Typecheck, tests and architecture (--run)**
 
 | Check | Result |
 | --- | --- |
-| Not run | not checked: run again with --run in your project thread or the Code tab, after `npm install` |
+| `npm run typecheck` passes | **no**: `npm typecheck` exited with code 127. What it said: [WinError 2] The system cannot find the file specified |
+| `npm test` passes | **no**: `npm test` exited with code 127. What it said: [WinError 2] The system cannot find the file specified |
+| The architecture check passes | **no**: scripts/check-architecture.sh exited with code 1: <3>WSL (10 - Relay) ERROR: CreateProcessCommon:881: execvpe(/bin/bash) failed: No such file or directory |
 
 **The live server (--live)**
 
@@ -135,5 +136,11 @@ Made by the work-checker skill (scripts/check.py). No AI: the same files always 
 | It refuses a made-up token | yes |
 | Tools behind sign-in | not checked: the checker never signs in, so test them yourself in Claude and ChatGPT (your screenshots) |
 
+**Saved checker reports**
 
-Seal (lets `stepcheck` confirm this report is unedited): e3cef8e653fb7269
+| Check | Result |
+| --- | --- |
+| `step-21-capstone-mcp-app\step-check.md` is unedited | yes |
+
+
+Seal (lets `stepcheck` confirm this report is unedited): c21d83318c0a1a05

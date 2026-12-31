@@ -58,3 +58,19 @@ Then other leads:
 - [ ] Is the missing "reorder form" screen acceptable as written in `NOTES.md` section 3, or do you want me to build it?
 - [ ] Confirm the changes the other session made (above), or tell me to revert any.
 - [ ] After staging, confirm `.dev.vars` is not in the staged files.
+
+## Final run, 31 December 2026 (after the `out_of_stock` change, the oracle work and the `step-21-done` tag)
+
+`step-check.md` was regenerated with `stepcheck step-21-capstone-mcp-app --run --live` (21 exceptions, one fewer than the first run, 22). Selftest of the checker: 35 of 38 (the same three failures in the checker itself; I do not edit it).
+
+**Exceptions that are the checker's, not the step's (my reading, with the evidence):**
+- **`--run` failed (codes 127 and 1):** the checker could not start `npm` or `bash` from Windows Python (`[WinError 2]`, `execvpe(/bin/bash) failed`). It never ran the commands. I ran them myself: `tsc --noEmit` and `tsc -p widgets` clean, `npm run check:architecture` passes, the full suite 239 passed in the shared run plus `tenant.test.ts` 11 of 11 alone (250 in all; the shared run lost that file to a runner "internal error", logs in `D:\tmp19\full21c.log` and `tenant21c.log`).
+- **`--live` 403 instead of 401:** Cloudflare answers 403 (error 1010) to Python's default User-Agent. With curl the production server answers `401 Unauthorized` with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-21.taha-mcp.workers.dev/.well-known/oauth-protected-resource/mcp"`.
+- **`cloudflare.config.ts` missing, `wrangler.jsonc` and `wrangler` in package.json, no `compatibilityDate`:** the step builds with Wrangler 4 and `wrangler.jsonc`, as steps 18 to 20 did; this is a known difference from the bootcamp's newer standard, not converted.
+- **Secrets (9 hits):** `.dev.vars` (git-ignored, never committed; `git ls-files` shows no `.dev.vars`, `.connector-password` or `hyperdrive.json` tracked), `.dev.vars.example` (placeholders) and a fake connection string in `test/security.test.ts`.
+- **"3 files import the driver" (`db.ts`, `po-tools.ts`, `router.ts`):** `po-tools.ts` and `router.ts` import types only; the architecture check (rule A1) passes.
+
+**Real exceptions that remain:**
+- **No defence video and no demo video** in `NOTES.md` section 15. The tag `step-21-done` was made before they exist, by the learner's decision.
+
+**Ready to commit:** nothing in the code blocks it. The step is not complete until the two videos are recorded and linked.
