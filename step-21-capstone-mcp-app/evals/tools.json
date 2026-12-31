@@ -1,0 +1,467 @@
+{
+ "snapshot_of": "tools/list of learn-mcp-step-21, taken 2026-12-30 (regenerate it when a tool name, description or input schema changes: test/evals.test.ts fails until you do)",
+ "tools": [
+  {
+   "name": "add_po_line",
+   "description": "Add a quantity of one product to your purchase-order draft (mode add, the default: the same product twice becomes one line with the sum), or set the line to an exact quantity (mode set; a quantity of 0 removes the line). The product must belong to the draft's supplier. Use list_low_stock first to see what is worth ordering.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "product_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "mode": {
+      "default": "add",
+      "type": "string",
+      "enum": [
+       "add",
+       "set"
+      ]
+     }
+    },
+    "required": [
+     "product_id",
+     "quantity"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "approve_purchase_order",
+   "description": "A manager decides a purchase order that is waiting for approval: approve it (it is then sent to the supplier) or reject it (nothing is ordered). Only a company admin (a manager) may use it. Approving asks the manager to confirm first. Use get_purchase_order_status to see which orders are waiting and their totals.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "order_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "reject"
+      ]
+     },
+     "reason": {
+      "description": "Optional, shown on the order, for example why it was rejected.",
+      "type": "string",
+      "maxLength": 300
+     },
+     "confirmation_token": {
+      "description": "Only for the second call, when the first call asked for a confirmation and the person agreed: the confirmation_token it gave, unchanged.",
+      "type": "string",
+      "maxLength": 2000
+     }
+    },
+    "required": [
+     "order_id",
+     "decision"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "confirm_delivery",
+   "description": "Record that the goods of a SENT purchase order have arrived. It adds every line's quantity to stock as a receipt and marks the order received. It can be done once per order: a second call changes nothing. (Partial deliveries are not supported yet: record a short delivery with record_stock_movement instead, and note it.)",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "order_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "create_purchase_order_draft",
+   "description": "Start a purchase-order draft for ONE supplier (supplier_id from list_suppliers). Then add products with add_po_line, look at it with show_po_draft, and send it with submit_purchase_order. Nothing is ordered until it is submitted. If you already have a draft with lines, this refuses unless replace_existing is true, so a second 'start an order' cannot throw your work away by accident.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "supplier_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "note": {
+      "description": "Optional note for the order, for example 'urgent, site delivery Friday'.",
+      "type": "string",
+      "maxLength": 500
+     },
+     "replace_existing": {
+      "default": false,
+      "description": "Only true when the person has said to throw away their current draft.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "supplier_id"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "get_company_settings",
+   "description": "Show your company's settings: the currency and the approval threshold, the purchase-order total above which a manager must approve the order before it is sent. Any member may read them. It does not change anything.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "get_inventory_kpis",
+   "description": "A summary of the stockroom: the value of stock on hand, units on hand, how many products are at or below their reorder point, open purchase orders (waiting for approval, approved or sent) with their value, and units sold in the last 30 days. Use it for 'how are we doing', 'what is the stock worth' and 'give me an overview'. For the list of products to reorder use list_low_stock.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": "stock-summary"
+  },
+  {
+   "name": "get_my_plan",
+   "description": "Show which plan your company is on (Free, Pro or Team) and how much of this month's limits it has used: ordinary calls and heavy calls (submitting and approving purchase orders). Use it for questions like 'what plan are we on', 'how many calls do we have left', 'how much of our limit have we used' or 'when does our usage reset'. It costs nothing and is never counted against the limit. It does not change anything: it has no checkout.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": "plan-status"
+  },
+  {
+   "name": "get_purchase_order_status",
+   "description": "Show purchase orders. With order_id: that order's supplier, lines, total, status, what happens next and how many late-delivery reminders it has. Without: the open orders (waiting for approval, approved or sent), newest first. Use it for 'where is my order', 'what is waiting for approval' and 'what have we ordered'.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "order_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "additionalProperties": false
+   },
+   "widget": "purchase-orders"
+  },
+  {
+   "name": "get_stock_level",
+   "description": "Show one product's stock on hand, its reorder point and quantity, its supplier, and its ten most recent stock movements (who changed it, why and when). Identify the product by product_id or by sku (one of the two). Use it for 'how many X do we have', 'what happened to X' and 'what moved lately' when one product is meant, including a product already named earlier in the chat.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "product_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "sku": {
+      "description": "The product's SKU, for example D-CEM-50.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     }
+    },
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "invite_member",
+   "description": "Invite a person to your company by email, as a member or an admin. The server sends no email: tell the person to sign in at the server's /accept-invitation page with that same email and enter the invitation id returned here. Only a company admin may use it. It adds nobody until the person accepts.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "format": "email",
+      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+      "description": "The invitee's email address."
+     },
+     "role": {
+      "default": "member",
+      "type": "string",
+      "enum": [
+       "member",
+       "admin"
+      ]
+     },
+     "confirmation_token": {
+      "description": "Only for the second call, when the first call asked for a confirmation and the person agreed: the confirmation_token it gave, unchanged.",
+      "type": "string",
+      "maxLength": 2000
+     }
+    },
+    "required": [
+     "email"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "list_company_members",
+   "description": "List the people in your company: name, email and role (admin means a manager, member means staff). Only a company admin may use it. It takes no input, because the company is the one chosen when you connected, and it does not add, remove or change anyone.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "list_low_stock",
+   "description": "List the products at or below their reorder point, most urgent first, each with the supplier, its lead time, how many are already on an open purchase order, and a suggested quantity to order (nothing is suggested when what is on hand plus on order is already above the reorder point). Use it for 'what should we reorder', 'what is running low' and the start of a purchase order. It only reads: it orders nothing.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "limit": {
+      "default": 25,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    },
+    "additionalProperties": false
+   },
+   "widget": "stock-table"
+  },
+  {
+   "name": "list_my_companies",
+   "description": "List the companies you belong to, with your role in each, and say which one this connection is for. A connection speaks for exactly one company for its whole life, and no tool can change that. To work in another company, disconnect and connect again, then pick that company on the sign-in page. It does not change anything.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "list_products",
+   "description": "Show the company's products with how many are on hand, the reorder point and the supplier, as a stock table. Use it for 'what do we have', 'show stock', 'what do we stock from <supplier>' or 'find <product>'. Optional filters: supplier_id, a text search on name or SKU, or low_only to show only products at or below their reorder point. Returns one page (default 20, max 50) and a next_cursor. For a single product's history use get_stock_level; for what to reorder use list_low_stock.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "supplier_id": {
+      "description": "Only this supplier's products (from list_suppliers).",
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "search": {
+      "description": "Part of a product name or SKU.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "low_only": {
+      "default": false,
+      "description": "Only products at or below their reorder point.",
+      "type": "boolean"
+     },
+     "cursor": {
+      "description": "Opaque cursor from a previous list_products call.",
+      "type": "string",
+      "maxLength": 40
+     },
+     "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    },
+    "additionalProperties": false
+   },
+   "widget": "stock-table"
+  },
+  {
+   "name": "list_suppliers",
+   "description": "List the company's suppliers with their lead time in days, payment terms and how many products each supplies. Use it for 'who do we buy from' and to find a supplier_id for list_products.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "record_stock_movement",
+   "description": "Record one change to a product's stock: a receipt (goods arrived, positive quantity), a sale (goods left, negative quantity), an adjustment (damage, loss, found stock: either sign) or a count (after counting the shelf: give counted_total, the number on the shelf, and the server works out the difference, so there is no need to look up the stock first). The ledger only grows: a mistake is fixed by recording the opposite movement, never by editing. It refuses a movement that would take stock below zero. Use it when the person says goods arrived, sold, broke or were counted.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "product_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": -100000,
+      "maximum": 100000,
+      "description": "For receipt, sale and adjustment: positive adds stock, negative takes it away. Never zero. Leave out for a count."
+     },
+     "counted_total": {
+      "description": "For a count only: how many units are on the shelf now.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "reason": {
+      "type": "string",
+      "enum": [
+       "receipt",
+       "sale",
+       "adjustment",
+       "count"
+      ]
+     },
+     "note": {
+      "description": "Optional, for example 'cracked in transit' or 'shelf count 12 March'.",
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "product_id",
+     "reason"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "remove_member",
+   "description": "Remove a person from your company by email. They lose access on their very next call. You cannot remove yourself or the owner. Only a company admin may use it. This cannot be undone except by inviting them again.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "format": "email",
+      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+     },
+     "confirmation_token": {
+      "description": "Only for the second call, when the first call asked for a confirmation and the person agreed: the confirmation_token it gave, unchanged.",
+      "type": "string",
+      "maxLength": 2000
+     }
+    },
+    "required": [
+     "email"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "show_po_draft",
+   "description": "Show your purchase-order draft: the supplier, each line with today's unit cost and line total, the order total, and whether a manager will have to approve it before it is sent (when the total is above the company's threshold). Use it before submit_purchase_order, and whenever the person asks what is in the order.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": "purchase-orders"
+  },
+  {
+   "name": "submit_purchase_order",
+   "description": "Submit your purchase-order draft. The order is saved at today's unit costs. If its total is above the company's approval threshold it waits for a manager (who decides with approve_purchase_order); otherwise it is sent at once. Submitting the same draft twice saves one order. It takes no input: it submits the draft that show_po_draft shows. If the person has already seen the draft (in this chat) and says to send or submit it, call this at once; call show_po_draft first only when they have not seen the current draft.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "update_company_settings",
+   "description": "Change your company's settings: currency (a three-letter code such as USD or PKR) and approval_threshold (zero or more; purchase orders with a total above it need a manager's approval, and 0 means every order does). Pass only the fields to change. Only a company admin (a manager) may use it; staff get a 403 error. It changes settings only: orders already waiting keep the decision they were saved with.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "currency": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 3,
+      "pattern": "^[A-Z]{3}$"
+     },
+     "approval_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000
+     }
+    },
+    "additionalProperties": false
+   },
+   "widget": null
+  },
+  {
+   "name": "upgrade_plan",
+   "description": "Start an upgrade of your company's plan to Pro or Team. Only a company owner or admin can use it. It does not change the plan and it takes no payment itself: it opens a secure Stripe payment page (test mode) where the person pays, and the plan changes only after Stripe confirms the payment. Use it when the person says they want to upgrade, or after a usage limit was reached and they agree to upgrade. Then tell them to check get_my_plan.",
+   "input_schema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "plan": {
+      "type": "string",
+      "enum": [
+       "pro",
+       "team"
+      ],
+      "description": "The plan to upgrade to."
+     }
+    },
+    "required": [
+     "plan"
+    ],
+    "additionalProperties": false
+   },
+   "widget": null
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+ "min_passed": 25,
+ "total": 25,
+ "note": "Lowest pass count of the choice-only eval (npm run evals) that a release may have. Starts strict (every prompt) and is set from the first real run: lower it only in a change of its own, with the reason in NOTES.md."
+}

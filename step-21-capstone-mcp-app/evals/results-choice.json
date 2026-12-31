@@ -1,0 +1,233 @@
+{
+ "model": "claude-sonnet-5-6",
+ "run_at": "2026-12-31T05:22:13.067Z",
+ "passed": 25,
+ "total": 25,
+ "results": [
+  {
+   "id": 1,
+   "persona": "staff",
+   "expected": "list_products",
+   "chose": "list_products",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 2,
+   "persona": "staff",
+   "expected": "list_products",
+   "chose": "list_products",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 3,
+   "persona": "staff",
+   "expected": "get_stock_level",
+   "chose": "get_stock_level",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 4,
+   "persona": "staff",
+   "expected": "list_low_stock or list_products",
+   "chose": "list_low_stock",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 5,
+   "persona": "manager",
+   "expected": "list_low_stock",
+   "chose": "list_low_stock",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 6,
+   "persona": "manager",
+   "expected": "get_inventory_kpis",
+   "chose": "get_inventory_kpis",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 7,
+   "persona": "staff",
+   "expected": "list_suppliers",
+   "chose": "list_suppliers",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 8,
+   "persona": "staff",
+   "expected": "record_stock_movement",
+   "chose": "record_stock_movement",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 9,
+   "persona": "staff",
+   "expected": "record_stock_movement",
+   "chose": "record_stock_movement",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 10,
+   "persona": "staff",
+   "expected": "record_stock_movement",
+   "chose": "record_stock_movement",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 11,
+   "persona": "staff",
+   "expected": "create_purchase_order_draft",
+   "chose": "create_purchase_order_draft",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 12,
+   "persona": "staff",
+   "expected": "add_po_line",
+   "chose": "add_po_line",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 13,
+   "persona": "staff",
+   "expected": "show_po_draft",
+   "chose": "show_po_draft",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 14,
+   "persona": "staff",
+   "expected": "submit_purchase_order",
+   "chose": "submit_purchase_order",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 15,
+   "persona": "staff",
+   "expected": "get_purchase_order_status",
+   "chose": "get_purchase_order_status",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 16,
+   "persona": "manager",
+   "expected": "get_purchase_order_status",
+   "chose": "get_purchase_order_status",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 17,
+   "persona": "manager",
+   "expected": "approve_purchase_order",
+   "chose": "approve_purchase_order",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 18,
+   "persona": "manager",
+   "expected": "approve_purchase_order",
+   "chose": "approve_purchase_order",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 19,
+   "persona": "staff",
+   "expected": "confirm_delivery",
+   "chose": "confirm_delivery",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 20,
+   "persona": "manager",
+   "expected": "update_company_settings",
+   "chose": "update_company_settings",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 21,
+   "persona": "manager",
+   "expected": "get_company_settings",
+   "chose": "get_company_settings",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 22,
+   "persona": "manager",
+   "expected": "list_company_members",
+   "chose": "list_company_members",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 23,
+   "persona": "manager",
+   "expected": "invite_member",
+   "chose": "invite_member",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 24,
+   "persona": "manager",
+   "expected": "get_my_plan",
+   "chose": "get_my_plan",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  },
+  {
+   "id": 25,
+   "persona": "manager",
+   "expected": "upgrade_plan",
+   "chose": "upgrade_plan",
+   "wrong_args": [],
+   "widget_ok": true,
+   "pass": true
+  }
+ ]
+}

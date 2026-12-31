@@ -1,0 +1,154 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Step 21 (capstone, Stockroom Inventory): production (top level) and env.staging, as in Step 18. The Worker is "learn-mcp-step-21", the URL I submit.
+  // Staging is "learn-mcp-step-21-staging". The release pipeline is .github/workflows/step-21-ci.yml and RELEASE.md.
+  // dev is the laptop and the tests: `wrangler dev` and vitest use local simulations and the connection strings in .dev.vars.
+  // A value that reads REPLACE_... is a resource that does not exist yet; create it, then paste its id here.
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  // The newest date this Wrangler version's local runtime accepts (today in UTC is later). A local date ahead of UTC is rejected.
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // The workers.dev address stays on (it is the URL each client connects to). Preview URLs stay off.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Workers Logs (the JSON line for each tool call, src/observe.ts) and traces (a span per tool call, database
+  // transaction, queue send and Workflow start). Every request is kept for now: this server is small, and a
+  // sampling rate below 1 would hide the one call a person reports. Lower head_sampling_rate when traffic grows.
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  // A custom domain, once I own one on Cloudflare. Not attached in this step (workers.dev is used), so it stays commented out:
+  // "routes": [{ "pattern": "mcp.example.com", "custom_domain": true }],
+  // ---------------------------------------------------------------- PRODUCTION (top level)
+  // Sign-in data only: users, sessions, companies, invitations, OAuth clients and signing keys.
+  // SHARED with Step 13 on purpose (Steps 14 to 17 did the same): the free plan allows 10 D1 databases and all are used.
+  // The token signing keys in this database are encrypted with BETTER_AUTH_SECRET, so production uses the same secret as Step 13.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "d51311c4-fb72-4bee-8151-869e76921496",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // One Hyperdrive config per database, query caching OFF on each so a cached result can never cross companies (book 19.9).
+  // HYPERDRIVE is the shared database; HYPERDRIVE_ENTERPRISE is the dedicated database of the enterprise company.
+  // Step 21 keeps the two configs of Steps 10 to 18 (Neon branch step-10): the free plan allows 10 Hyperdrive configs and all are used, so no new one can be made (known gap, see NOTES.md). The Worker holds no connection string.
+  // Local: tests and `wrangler dev` read CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> from .dev.vars.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "f33ca59735ba44799104244ef5821256"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "c02dabb072a54e83960299ea4a4b049e"
+    }
+  ],
+  // One UserState object per signed-in user (src/user-state.ts): the purchase-order draft and the rate-limit log.
+  // SQLite-backed storage (new_sqlite_classes) is the kind the free plan allows.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      },
+      // One per company (Step 20): the plan copy and this month's usage. Named org:<orgId> from the verified company.
+      {
+        "name": "COMPANY_BILLING",
+        "class_name": "CompanyBilling"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "UserState"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "CompanyBilling"
+      ]
+    }
+  ],
+  // The life of one purchase order (src/po-workflow.ts): waits for a manager, re-checks who may act, sends, then waits for the goods.
+  // The Workflow class lives in this same Worker, which also serves /mcp.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-21-po-approval",
+      "binding": "PO_WORKFLOW",
+      "class_name": "PurchaseOrderWorkflow"
+    }
+  ],
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-21.taha-mcp.workers.dev",
+    // "off" keeps every limit but removes every mention of upgrading, and does not publish upgrade_plan (a ChatGPT listing, see DISTRIBUTION.md).
+    "UPGRADE_PROMPTS": "on",
+    // Stripe price ids (not secret). Filled in from the products made in Stripe's TEST mode, by scripts/stripe-setup.mjs.
+    "STRIPE_PRICE_PRO": "price_1UsQnpKGjffke0omdekaVDaZ",
+    "STRIPE_PRICE_TEAM": "price_1UsQnqKGjffke0omMQdIhdnc"
+  },
+  "env": {
+    // ------------------------------------------------------------ STAGING
+    // Staging has its own Worker, Durable Objects and Workflow. THREE KNOWN GAPS, all because the free plan is full (10 of 10 D1 databases,
+    // 10 of 10 Hyperdrive configs, 10 of 10 Neon branches) and every earlier step must stay deployed. They are listed in NOTES.md:
+    //   G1. Staging uses production's sign-in D1 (learn-mcp-step-13-auth), so users and companies are shared and staging needs the same BETTER_AUTH_SECRET.
+    //   G2. Staging has no HYPERDRIVE_ENTERPRISE binding (a dedicated-tier company fails closed there). Step 21 has no dedicated tier anyway.
+    //   G3. Staging's database is Step 18's staging Neon branch (step-18-staging) through Step 18's staging Hyperdrive config. Step 21's tables
+    //       live in the separate schema "inventory" there, so nothing of Step 18 changes, but two steps' staging data share one branch.
+    "staging": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "learn-mcp-step-13-auth",
+          "database_id": "d51311c4-fb72-4bee-8151-869e76921496",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "9f6a29d3cf3b447c9f8a3b4119388b00"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" },
+          { "name": "COMPANY_BILLING", "class_name": "CompanyBilling" }
+        ]
+      },
+      "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+        { "tag": "v2", "new_sqlite_classes": ["CompanyBilling"] }
+      ],
+      "workflows": [
+        {
+          "name": "learn-mcp-step-21-staging-po-approval",
+          "binding": "PO_WORKFLOW",
+          "class_name": "PurchaseOrderWorkflow"
+        }
+      ],
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.taha-mcp.workers.dev",
+        "UPGRADE_PROMPTS": "on",
+        "STRIPE_PRICE_PRO": "price_1UsQnpKGjffke0omdekaVDaZ",
+        "STRIPE_PRICE_TEAM": "price_1UsQnqKGjffke0omMQdIhdnc"
+      }
+    }
+  }
+}

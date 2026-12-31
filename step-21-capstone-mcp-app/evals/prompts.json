@@ -1,0 +1,240 @@
+{
+ "about": "25 prompts for the Stockroom Inventory tools, as a stockroom worker (staff) or a manager would say them. Each has the tool the model should choose (expect_tool, or any of expect_any_of), the arguments that must match (expect_args) and the screen that tool opens (expect_widget). It covers reading stock, recording movements, building and submitting a purchase order, a manager's approval, delivery, settings, people and the plan. The choice-only run executes no tool. A prompt may carry 'history', the earlier turns of the same conversation.",
+ "prompts": [
+  {
+   "id": 1,
+   "persona": "staff",
+   "prompt": "What do we have in stock right now?",
+   "expect_tool": "list_products",
+   "expect_widget": "stock-table"
+  },
+  {
+   "id": 2,
+   "persona": "staff",
+   "prompt": "Show me everything we buy from Gulf Fasteners.",
+   "expect_tool": "list_products",
+   "expect_widget": "stock-table",
+   "history": [
+    {
+     "role": "user",
+     "content": "Who do we buy from?"
+    },
+    {
+     "role": "assistant",
+     "content": "Our suppliers (supplier_id | name): 2 | Gulf Fasteners, 3 | Delta Cement."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "persona": "staff",
+   "prompt": "How many of the M10 hex bolts do we have left, and what moved in the last few days?",
+   "expect_tool": "get_stock_level",
+   "history": [
+    {
+     "role": "user",
+     "content": "Do we stock M10 hex bolts?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes: product_id 4, SKU D-BLT-M10, M10 hex bolts."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "persona": "staff",
+   "prompt": "What is running low?",
+   "expect_tool": "list_low_stock",
+   "expect_any_of": [
+    "list_low_stock",
+    "list_products"
+   ],
+   "expect_widget": "stock-table"
+  },
+  {
+   "id": 5,
+   "persona": "manager",
+   "prompt": "What should we reorder this week, and how much of each?",
+   "expect_tool": "list_low_stock",
+   "expect_widget": "stock-table"
+  },
+  {
+   "id": 6,
+   "persona": "manager",
+   "prompt": "Give me the overview of the stockroom: value, what needs ordering, what is on order.",
+   "expect_tool": "get_inventory_kpis",
+   "expect_widget": "stock-summary"
+  },
+  {
+   "id": 7,
+   "persona": "staff",
+   "prompt": "Who do we buy from, and how long does each take to deliver?",
+   "expect_tool": "list_suppliers"
+  },
+  {
+   "id": 8,
+   "persona": "staff",
+   "prompt": "We just counted the shelf: there are 42 units of product 7. Record it.",
+   "expect_tool": "record_stock_movement",
+   "expect_args": {
+    "product_id": 7,
+    "counted_total": 42,
+    "reason": "count"
+   }
+  },
+  {
+   "id": 9,
+   "persona": "staff",
+   "prompt": "A truck delivered 60 units of product 12 an hour ago, put them into stock.",
+   "expect_tool": "record_stock_movement",
+   "expect_args": {
+    "product_id": 12,
+    "quantity": 60,
+    "reason": "receipt"
+   }
+  },
+  {
+   "id": 10,
+   "persona": "staff",
+   "prompt": "We sold 5 of product 3 over the counter.",
+   "expect_tool": "record_stock_movement",
+   "expect_args": {
+    "product_id": 3,
+    "quantity": -5,
+    "reason": "sale"
+   }
+  },
+  {
+   "id": 11,
+   "persona": "staff",
+   "prompt": "Start an order for supplier 2.",
+   "expect_tool": "create_purchase_order_draft",
+   "expect_args": {
+    "supplier_id": 2
+   }
+  },
+  {
+   "id": 12,
+   "persona": "staff",
+   "prompt": "Add 40 of product 5 to my order.",
+   "expect_tool": "add_po_line",
+   "expect_args": {
+    "product_id": 5,
+    "quantity": 40
+   }
+  },
+  {
+   "id": 13,
+   "persona": "staff",
+   "prompt": "What is in my order so far, and does it need a manager?",
+   "expect_tool": "show_po_draft",
+   "expect_widget": "purchase-orders"
+  },
+  {
+   "id": 14,
+   "persona": "staff",
+   "prompt": "That looks right. Send the order.",
+   "expect_tool": "submit_purchase_order",
+   "history": [
+    {
+     "role": "user",
+     "content": "Show me my order."
+    },
+    {
+     "role": "assistant",
+     "content": "Your draft: Gulf Fasteners, 40 x M10 hex bolts, total 120.00 USD. It is within the approval limit, so it will be sent without a manager."
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "persona": "staff",
+   "prompt": "Where is my order?",
+   "expect_tool": "get_purchase_order_status",
+   "expect_widget": "purchase-orders"
+  },
+  {
+   "id": 16,
+   "persona": "manager",
+   "prompt": "What is waiting for my approval?",
+   "expect_tool": "get_purchase_order_status",
+   "expect_widget": "purchase-orders"
+  },
+  {
+   "id": 17,
+   "persona": "manager",
+   "prompt": "Approve purchase order 12.",
+   "expect_tool": "approve_purchase_order",
+   "expect_args": {
+    "order_id": 12,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": 18,
+   "persona": "manager",
+   "prompt": "Reject order 9, we do not need it any more.",
+   "expect_tool": "approve_purchase_order",
+   "expect_args": {
+    "order_id": 9,
+    "decision": "reject"
+   }
+  },
+  {
+   "id": 19,
+   "persona": "staff",
+   "prompt": "Order 14 arrived this morning.",
+   "expect_tool": "confirm_delivery",
+   "expect_args": {
+    "order_id": 14
+   }
+  },
+  {
+   "id": 20,
+   "persona": "manager",
+   "prompt": "Raise the approval limit to 1000, so smaller orders go straight out.",
+   "expect_tool": "update_company_settings",
+   "expect_args": {
+    "approval_threshold": 1000
+   }
+  },
+  {
+   "id": 21,
+   "persona": "manager",
+   "prompt": "What is our approval limit?",
+   "expect_tool": "get_company_settings"
+  },
+  {
+   "id": 22,
+   "persona": "manager",
+   "prompt": "Who is in our company and who can approve orders?",
+   "expect_tool": "list_company_members"
+  },
+  {
+   "id": 23,
+   "persona": "manager",
+   "prompt": "Invite sara@example.com as a member.",
+   "expect_tool": "invite_member",
+   "expect_args": {
+    "email": "sara@example.com"
+   }
+  },
+  {
+   "id": 24,
+   "persona": "manager",
+   "prompt": "What plan are we on, and how much have we used this month?",
+   "expect_tool": "get_my_plan",
+   "expect_widget": "plan-status"
+  },
+  {
+   "id": 25,
+   "persona": "manager",
+   "prompt": "We keep hitting our limit. Upgrade us to the Pro plan.",
+   "expect_tool": "upgrade_plan",
+   "expect_args": {
+    "plan": "pro"
+   }
+  }
+ ]
+}
