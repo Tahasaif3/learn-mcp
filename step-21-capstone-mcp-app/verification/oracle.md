@@ -22,6 +22,8 @@ The earlier version of this file, with answers prepared by Claude, is kept as `o
 | 4 | List | Which Indus Paint Co products are at or below their reorder point? | On hand compared with `reorder_point` for the supplier's six products; open orders ignored | One: D-PNT-MAG Emulsion paint, magnolia, 20 L (22 on hand, reorder point 25) |
 | 5 | Cross-tenant | Show me R-TXT-TWS (a retailer SKU) from the distributor's account | `products` filtered by the distributor's `org_id`, and with no filter under the distributor's tenant setting | No data: 0 rows visible, no company on this database has that SKU. The app must say there is no such product and show nothing from another company. |
 | 6 | Empty result | Which products are out of stock? | Count of active products whose summed `stock_movements.quantity` is 0 | None: 0 products. The app must say nothing is out of stock, not invent a list. |
+| 7 | Status list (acceptance test 4) | Which purchase orders are waiting for a manager, and which have been sent? | `purchase_orders` with each order's total from its lines, all statuses listed, read at 12:48 UTC | Two orders in all. Waiting for a manager: PO 1, Karachi Steel Mills, 4,640.00. Sent: PO 2, Gulf Fasteners, 2,780.00. Nothing else. |
+| 8 | Setting (acceptance test 5) | Above what order total does a manager have to approve? | The company's `approval_threshold` in `company_settings`, read at 12:48 UTC | 500.00 USD. A manager must approve an order whose total is above 500.00; an order at or below it needs no approval. |
 
 ## Still to add
 

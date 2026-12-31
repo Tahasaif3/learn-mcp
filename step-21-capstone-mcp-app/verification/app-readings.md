@@ -19,3 +19,12 @@ Screenshots (not committed; they show the Claude sidebar): `D:\downloads\image -
 **Two observations about the app, not about any answer**
 - Row 2: the server has no tool that ranks products by sales. Claude assembled the ranking itself from product lists and stock movements. `get_stock_level` returns only a product's ten most recent movements, and Claude's window was "since 1 December", not a stated 30 days. If the client's acceptance tests include a top-sellers question, that is a gap to write in `NOTES.md` section 10 (known limits), or a tool to add.
 - Rows 1 to 4 asked ChatGPT-style questions without naming the plugin; Claude said "Pick Stockroom Inventory above" first, then answered after "Continue, using Stockroom Inventory". A client user may need to name the connector the first time.
+
+## Cases 7 and 8 (claude.ai, Sonnet 5.6, distributor company as manager, 31 December 2026, about 5:50 PM)
+
+Copied as shown; no verdict here. Screenshots `…175050.737.png`, `…175123.063.png`.
+
+| Case | Question asked | Tool | What the app showed |
+| --- | --- | --- | --- |
+| 7 | "Which purchase orders are waiting for a manager, and which have been sent?" | `get_purchase_order_status` | Screen "Purchase orders (2)": #1 Karachi Steel Mills, Waiting for approval, 4,640.00, "Waiting for a manager to approve or reject it."; #2 Gulf Fasteners, Sent, 2,780.00, "Sent to the supplier. Record the delivery with confirm_delivery when the goods arrive." Footer: "A manager approves in the chat: 'approve order 12'. The screen never approves anything." Claude: "Order 1 (Karachi Steel Mills) is waiting for a manager, and Order 2 (Gulf Fasteners) has been sent." |
+| 8 | "Above what order total does a manager have to approve?" | Stockroom Inventory integration (tool not named on screen) | "Any purchase order with a total above USD 500 needs a manager's approval before it's sent." |

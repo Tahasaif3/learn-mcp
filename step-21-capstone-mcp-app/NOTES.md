@@ -205,7 +205,7 @@ Sign in as a manager of the retailer company. This is a list of what to do on sc
 - **Browser, ChatGPT:** 7 of 7 prompts as expected (`TEST-PLAN.md`, `VERIFICATION.md` level 3).
 - **Browser, Claude:** by hand in claude.ai (Incognito), as a manager of the distributor company: summary, stock table, a draft above the threshold and the plan screen all appeared and matched (`TEST-PLAN.md`, `claude.png`). My first two prompts carried a hint, so I reran them clean; Claude still chose the summary and the low-stock table.
 - **Evals:** **25 of 25** (31 December 2026, `claude-sonnet-5-6`); the release gate of 25 **passes** (section 10).
-- **Oracle:** six cases worked out by me in Neon (queries written with Claude's help, run by me) and compared with claude.ai: all 6 match; case 6 ("which products are out of stock") was partial at first because the tool had no out-of-stock filter, and matched after I added one. Details in `VERIFICATION.md` level 4. Mapping to `CLIENT.md` acceptance tests: *(mine, after the interview)*.
+- **Oracle:** eight cases worked out by me in Neon (queries written with Claude's help, run by me) and compared with claude.ai: all 8 match; case 6 ("which products are out of stock") was partial at first because the tool had no out-of-stock filter, and matched after I added one. Details in `VERIFICATION.md` level 4. Acceptance tests 3, 4 and 5 are fully covered by oracle cases, tests 1 and 2 partly (table above).
 
 ### Oracle cases and acceptance tests
 
@@ -216,8 +216,8 @@ Sign in as a manager of the retailer company. This is a list of what to do on sc
 | 1. How much Portland cement, and do we need more? | 3 (movements on D-CEM-50) | Partly: the app's answer to case 3 gave 140 bags against a reorder point of 200, but the case asks about movements |
 | 2. What should we reorder this week? | 4 (Indus Paint Co at or below the reorder point) | Partly: one supplier only, not the whole reorder list or its quantities |
 | 3. What is our stock worth? | 1 (stock value) | Fully |
-| 4. Which orders are waiting, and which are sent? | none | Not covered by an oracle case |
-| 5. Above what total must a manager approve? | none | Not covered by an oracle case |
+| 4. Which orders are waiting, and which are sent? | 7 (purchase orders by status) | Fully |
+| 5. Above what total must a manager approve? | 8 (approval threshold) | Fully |
 
 Cases 2 (top three sellers), 5 (another company's SKU) and 6 (out of stock) match none of the five tests. I keep 5 as the tenant isolation check and 6 as the empty-result check.
 
