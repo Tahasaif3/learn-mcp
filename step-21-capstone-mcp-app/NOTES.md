@@ -1,13 +1,13 @@
 https://learn-mcp-step-21.taha-mcp.workers.dev/mcp
-Route: *(mine: Semester edition / On my own / FDE Hackathon, keep one)*
-Hours: in class ___ · at home ___ · total ___
+Route: Semester edition   (filled in by Taha Saif, 31 December 2026)
+Hours: in class 3 · at home 17 · total 20   (about, by Taha Saif, 31 December 2026)
 Defence video: *(link, mine)*  ·  Demo video: *(link, mine)*
 
 # step-21-capstone-mcp-app: Stockroom Inventory (notes)
 
 **Name:** Taha Saif
 
-**Status (31 December 2026): built and deployed.** Production `learn-mcp-step-21` (version `14b1f5e8`) and staging `learn-mcp-step-21-staging` (version `a95f9e49`). The full test suite passes (17 files, 249 tests). I ran it in ChatGPT as a manager (7 prompts, all as expected). **Still open, and mine:** the Claude run and `claude.png`, `chatgpt.png`, the oracle and `CLIENT.md`, the two videos, the practice quiz and the submission form. Stripe is in test mode only.
+**Status (31 December 2026): built and deployed.** Production `learn-mcp-step-21` (version `74f3663d`) and staging `learn-mcp-step-21-staging` (version `a95f9e49`). The full test suite passes (17 files, 249 tests). I ran it in ChatGPT as a manager (7 prompts, all as expected). **Still open, and mine:** the Claude run and `claude.png`, `chatgpt.png`, the oracle and `CLIENT.md`, the two videos, the practice quiz and the submission form. Stripe is in test mode only.
 
 Evidence: [VERIFICATION.md](VERIFICATION.md) (four levels), [TEST-PLAN.md](TEST-PLAN.md), [SECURITY.md](SECURITY.md), [ARCHITECTURE.md](ARCHITECTURE.md), [OBSERVABILITY.md](OBSERVABILITY.md), [RELEASE.md](RELEASE.md), [CLIENT.md](CLIENT.md) and `verification/oracle.md` (both mine), `evals/`.
 
@@ -179,6 +179,7 @@ New deployments: the secrets are `BETTER_AUTH_SECRET`, `REQUEST_STATE_SECRET`, `
 - **Elicitation fallback:** ChatGPT and Claude both do not open our form for the approval. The server's two-call token fallback runs, and no heavy call is counted before the second call.
 - **A screen is cached by the client** until the connector is refreshed (ChatGPT showed the old label on the plan screen after I redeployed).
 - **No reorder form screen** (section 3).
+- **No sales ranking tool.** Claude built the top-sellers ranking itself from stock movements (oracle case 2, which agreed with my SQL). A ranking tool would make it reliable on long histories; not built. (An `out_of_stock` filter was added after oracle case 6 showed the gap.)
 - **Orders have one supplier each**, and one draft per person at a time (a second `create_purchase_order_draft` asks before it replaces the first).
 - **An order waiting for approval expires after 7 days**, and a sent order sends at most 3 delivery reminders.
 - **The three gaps G1 to G3** in section 5.
@@ -204,7 +205,7 @@ Sign in as a manager of the retailer company. This is a list of what to do on sc
 - **Browser, ChatGPT:** 7 of 7 prompts as expected (`TEST-PLAN.md`, `VERIFICATION.md` level 3).
 - **Browser, Claude:** by hand in claude.ai (Incognito), as a manager of the distributor company: summary, stock table, a draft above the threshold and the plan screen all appeared and matched (`TEST-PLAN.md`, `claude.png`). My first two prompts carried a hint, so I reran them clean; Claude still chose the summary and the low-stock table.
 - **Evals:** **25 of 25** (31 December 2026, `claude-sonnet-5-6`); the release gate of 25 **passes** (section 10).
-- **Oracle, `CLIENT.md` acceptance tests:** *(mine)*.
+- **Oracle:** six cases worked out by me in Neon (queries written with Claude's help, run by me) and compared with claude.ai: all 6 match; case 6 ("which products are out of stock") was partial at first because the tool had no out-of-stock filter, and matched after I added one. Details in `VERIFICATION.md` level 4. Mapping to `CLIENT.md` acceptance tests: *(mine, after the interview)*.
 
 ## 13. Practice questions
 

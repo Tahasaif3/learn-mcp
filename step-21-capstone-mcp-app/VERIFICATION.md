@@ -9,7 +9,7 @@ Commit: *(filled in after I commit; I tag `step-21-done` on it)*. Production Wor
 | 1. Source code | `tsc --noEmit` (server and widgets), `npm run check:architecture` (rules A1 to A5), my review of the diff | pass | `ARCHITECTURE.md`, `scripts/check-architecture.sh`, `test/architecture.test.ts` |
 | 2. Automated tests | the whole suite in the Workers runtime: 17 files, 249 tests, including the cross-tenant suite (23), security (54), billing (21 + 33), purchase orders (14 + 4 + 1) and the eval-set checks | 249 of 249 pass | the run on 31 December 2026; per-file counts below |
 | 3. Browser | Claude in Chrome drove ChatGPT with the deployed connector, signed in by me as a manager of the retailer company | 7 of 7 prompts as expected (see below) | `TEST-PLAN.md`, `chatgpt.png`; Claude run: see `claude.png` |
-| 4. Domain | the oracle cases from the client's acceptance tests | **not run yet: the cases and answers are mine to write** | `verification/oracle.md` (empty until I fill it) |
+| 4. Domain | six oracle cases, worked out by me in the Neon SQL editor (queries written with Claude's help, run and read by me), compared with what Claude (claude.ai) showed | 6 of 6 match; case 6 matched only after a fix (first run partial) | `verification/oracle.md`, `oracle-worksheet.md`, `app-readings.md` |
 
 ## Level 1: source code
 
@@ -62,14 +62,33 @@ Commit: *(filled in after I commit; I tag `step-21-done` on it)*. Production Wor
 
 ## Level 4: domain verification
 
-**Not done yet, on purpose.** The oracle cases come from the client's five acceptance tests (`CLIENT.md`), and the answers are worked out by me, without the server, in `verification/oracle.md`. An agent does not fill in or hint at them. Once I have filled the table, this section gets: the match rule, which cases I ran, the tool result and the screen for each, and what differed.
+**Oracle:** `verification/oracle.md`. Six cases for the company `Stockroom Distributor (shared)`, frozen at 31 December 2026 11:43:27 UTC. Each answer comes from a read-only SQL query that **I ran myself** in the Neon SQL editor (branch `step-10`) and read. Claude helped write the queries, so this is not a fully independent check, and Claude had read the app's code. The results are in `verification/oracle-worksheet.md` as they were returned. Match rule, set before the run: counts exact, money exact to the cent, lists hold the same items, a ranking keeps its order.
+
+**What the app showed:** `verification/app-readings.md`, copied from claude.ai (Sonnet 5.6) as a manager of the same company. Claude (the agent) had read the oracle before it wrote the readings file, so the rule "copy the app before seeing the answers" was not met; the readings are copied as shown.
+
+| # | Case | Oracle (mine) | App showed | Result |
+| --- | --- | --- | --- | --- |
+| 1 | Money total | 21,541.00; 2,847 units; 25 products | 21,541.00; 2,847; 25 | match |
+| 2 | Top 3 sold, 30 days | D-STL-08 450; D-STL-10 442; D-CEM-50 382 | Rebar 8 mm 450; Rebar 10 mm 442; Portland cement 382 | match (the order and the numbers agree; Claude said "since 1 December" where my window was 30 days up to 11:43 on 31 December) |
+| 3 | Date edge | One sale of 130 on 28 December; the 126 sale on 19 December is outside the window | One movement in the last 7 days: a sale of 130 bags on 28 December | match |
+| 4 | List | One: D-PNT-MAG (22 on hand, reorder point 25) | One row: D-PNT-MAG, 22, 25, Low | match |
+| 5 | Cross-tenant | Nothing visible (0 rows) | "No product with the SKU R-TXT-TWS in Stockroom Distributor's records"; no retailer data | match |
+| 6 | Empty result | None out of stock (0) | First run: text "None… out of stock" over a table of the six low-stock products. **After I added an `out_of_stock` filter** (production `74f3663d`): "Stock (0), no products match" and "Nothing is out of stock right now." | **match after the fix** (first run: partial) |
+
+**What this level found**
+- **Case 6.** First run: the words were right but the screen listed the six low-stock products, because `list_products` had no out-of-stock filter. I added `out_of_stock` to `list_products` (with a new test) and deployed it (production `74f3663d`). The rerun, in a new chat after refreshing the connector, showed no products and said nothing is out of stock. The other five cases were not rerun after this deploy.
+- **Case 2.** There is no tool that ranks sales. Claude assembled the ranking itself from product lists and stock movements, and the result happened to agree with my SQL. `get_stock_level` returns only the ten most recent movements per product, so on a longer history this could come out wrong. It agreed here because each product has three sale movements.
+
+**What was not compared:** the tool's structured result (level 2 style, over MCP) for each case. I compared what the app showed to a person, not the raw tool output.
+
+**The oracle's cases and the client's acceptance tests:** the cases are my own picks, not yet taken from the classmate's five acceptance tests (`CLIENT.md` is empty). Re-map them after the interview.
 
 ## What this does not prove
 
 - **No staff user at level 3.** The refusals for a staff member (approving an order, a sale larger than the stock) are proven only at level 2, by tests.
 - **Claude at level 3** is my own hand run, recorded in `TEST-PLAN.md` and `claude.png`, not driven by an agent.
 - **Staging** was deployed and passes the smoke test (the server answers 401 with its own metadata), but I did not run the prompts on it.
-- **The test suite after the last rewording.** The 249 tests ran before or while two tool descriptions were reworded, and were not rerun.
+- **Oracle independence.** The six oracle answers come from SQL that Claude helped write and that I ran. They are not an independent check by someone who had never seen the app. The cases are not yet mapped to a real client's acceptance tests.
 - **The release pipeline** (`.github/workflows/step-21-ci.yml`) is written and its config check passes locally, but it has never run on GitHub: it needs my secrets and environments there.
 - **Real volumes and live Stripe.** Seeded companies of 25 products; Stripe in test mode only. Nothing here says how it behaves with thousands of products or a real payment.
 - **The webhook** was registered and the secrets set. I did not pay with a test card in this step, so the plan change by webhook is proven by the tests of Step 20 and Step 21 (`test/billing.test.ts`), not on the deployed server.

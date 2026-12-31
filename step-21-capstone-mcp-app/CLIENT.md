@@ -1,10 +1,12 @@
 # CLIENT.md: validating Stockroom Inventory with a client
 
-This file is mine. It records the work with the person playing the client (a classmate). Claude may help me with questions to ask and with structure, but the notes, the proposal, the price reasoning, the feedback and the pass or fail marks are in my own words.
+**Prepared by Claude for Taha Saif, 31 December 2026.** The business description, proposal, price and test wording below are drafts. The interview, the demo feedback and the pass or fail marks are blank until they happen.
 
 ## 1. The client
 
-*(Who they are playing: the business, what it sells, how many people work in the stockroom.)*
+The role to be played (not yet confirmed with the classmate): a small building-materials distributor selling cement, steel, paint, fasteners and tools, with a manager and a few stockroom staff. It matches the demo company `Stockroom Distributor (shared)`.
+
+*(Classmate's name and team size: to fill in.)*
 
 ## 2. Discovery interview (30 minutes)
 
@@ -12,13 +14,13 @@ This file is mine. It records the work with the person playing the client (a cla
 
 ## 3. Proposal (one page)
 
-**In scope:** 
+**In scope:** stock levels and movements, low-stock and reorder suggestions, suppliers, purchase orders with a manager's approval above a limit, delivery confirmation, four screens in Claude and ChatGPT, separate data for each company.
 
-**Out of scope:** 
+**Out of scope:** CSV import, sending orders to suppliers' own systems, partial deliveries, several warehouses, accounting, company single sign-on, a reorder form screen.
 
 ## 4. Price
 
-*(The monthly price I proposed and the Cloudflare, Neon and Stripe costs behind it; the working is in NOTES.md.)*
+To propose: **$29 a month** (Pro: 10,000 calls, 300 submits or approvals), with a free tier of 500 calls to try it. Costs are estimates from public price pages: a shared Cloudflare base of about $5 a month, cents of usage for a small company, a shared Neon database and about $1.14 of Stripe fees per $29 payment. The working is in `NOTES.md` section 8. Not yet put to the client.
 
 ## 5. Live demo and their feedback
 
@@ -28,8 +30,8 @@ This file is mine. It records the work with the person playing the client (a cla
 
 | # | The client's test, in their words | After they tried it: passed or failed | Notes |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
+| 1 | How many bags of Portland cement do we have, and do we need more? (drafted, not the client's words yet) | | |
+| 2 | What should we reorder this week? (drafted, not the client's words yet) | | |
+| 3 | What is our stock worth? (drafted, not the client's words yet) | | |
+| 4 | Which purchase orders are waiting for a manager, and which have been sent? (drafted, not the client's words yet) | | |
+| 5 | Above what order total does a manager have to approve? (drafted, not the client's words yet) | | |

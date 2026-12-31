@@ -167,6 +167,18 @@ describe("recording a stock movement", () => {
     expect(await onHand("D-PNT-VAR")).toBe(before);
   });
 
+  it("lists only products with nothing on hand under out_of_stock: none at first, one after a full sale, none again after a receipt", async () => {
+    expect(out(await tool(c, "list_products", { out_of_stock: true })).products).toHaveLength(0);
+    const before = await onHand("D-PNT-VAR");
+    expect((await tool(c, "record_stock_movement", { product_id: productId, quantity: -before, reason: "sale" })).result?.isError ?? false).toBe(false);
+    const empty = out(await tool(c, "list_products", { out_of_stock: true }));
+    expect(empty.products.map((p: { sku: string }) => p.sku)).toEqual(["D-PNT-VAR"]);
+    expect(await onHand("D-PNT-VAR")).toBe(0);
+    await tool(c, "record_stock_movement", { product_id: productId, quantity: before, reason: "receipt" });
+    expect(out(await tool(c, "list_products", { out_of_stock: true })).products).toHaveLength(0);
+    expect(await onHand("D-PNT-VAR")).toBe(before);
+  });
+
   it("takes a shelf count as a total, records the difference, and refuses a change passed as a count", async () => {
     const before = await onHand("D-PNT-VAR");
     const r = await tool(c, "record_stock_movement", { product_id: productId, counted_total: before + 7, reason: "count" });

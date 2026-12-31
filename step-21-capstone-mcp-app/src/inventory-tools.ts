@@ -34,11 +34,12 @@ export function registerInventoryTools(server: McpServer, caller: Caller, data: 
     {
       title: "List products and stock",
       description:
-        "Show the company's products with how many are on hand, the reorder point and the supplier, as a stock table. Use it for 'what do we have', 'show stock', 'what do we stock from <supplier>' or 'find <product>'. Optional filters: supplier_id, a text search on name or SKU, or low_only to show only products at or below their reorder point. Returns one page (default 20, max 50) and a next_cursor. For a single product's history use get_stock_level; for what to reorder use list_low_stock.",
+        "Show the company's products with how many are on hand, the reorder point and the supplier, as a stock table. Use it for 'what do we have', 'show stock', 'what do we stock from <supplier>' or 'find <product>'. Optional filters: supplier_id, a text search on name or SKU, low_only (only products at or below their reorder point) or out_of_stock (only products with nothing on hand: use it for 'what is out of stock', not low_only). Returns one page (default 20, max 50) and a next_cursor. For a single product's history use get_stock_level; for what to reorder use list_low_stock.",
       inputSchema: z.strictObject({
         supplier_id: z.number().int().positive().optional().describe("Only this supplier's products (from list_suppliers)."),
         search: z.string().trim().min(1).max(80).optional().describe("Part of a product name or SKU."),
         low_only: z.boolean().default(false).describe("Only products at or below their reorder point."),
+        out_of_stock: z.boolean().default(false).describe("Only products with nothing on hand (zero or less)."),
         cursor: z.string().max(40).optional().describe("Opaque cursor from a previous list_products call."),
         limit: z.number().int().min(1).max(50).default(20),
       }),
@@ -46,7 +47,7 @@ export function registerInventoryTools(server: McpServer, caller: Caller, data: 
       annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: UI.stockTable } },
     },
-    async ({ supplier_id, search, low_only, cursor, limit }) => {
+    async ({ supplier_id, search, low_only, out_of_stock, cursor, limit }) => {
       const after = cursor === undefined ? 0 : /^\d{1,15}$/.test(cursor) ? Number(cursor) : null;
       if (after === null) return failure("Invalid cursor. Pass next_cursor exactly as returned.");
       const rows = await data.run(async (client) => {
@@ -58,9 +59,10 @@ export function registerInventoryTools(server: McpServer, caller: Caller, data: 
              and ($3::bigint is null or s.supplier_id = $3)
              and ($4::text is null or s.name ilike '%' || $4 || '%' escape '\\' or s.sku ilike '%' || $4 || '%' escape '\\')
              and (not $5 or s.on_hand <= s.reorder_point)
+             and (not $7 or s.on_hand <= 0)
            order by s.product_id
            limit $6`,
-          [caller.orgId, after, supplier_id ?? null, search ? likeEscape(search) : null, low_only, limit],
+          [caller.orgId, after, supplier_id ?? null, search ? likeEscape(search) : null, low_only, limit, out_of_stock],
         );
         return r.rows;
       });
