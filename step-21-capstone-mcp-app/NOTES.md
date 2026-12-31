@@ -7,7 +7,7 @@ Defence video: *(link, mine)*  ·  Demo video: *(link, mine)*
 
 **Name:** Taha Saif
 
-**Status (31 December 2026): built and deployed.** Production `learn-mcp-step-21` (version `74f3663d`) and staging `learn-mcp-step-21-staging` (version `a95f9e49`). The full test suite passes (17 files, 249 tests). I ran it in ChatGPT as a manager (7 prompts, all as expected). **Still open, and mine:** the Claude run and `claude.png`, `chatgpt.png`, the oracle and `CLIENT.md`, the two videos, the practice quiz and the submission form. Stripe is in test mode only.
+**Status (31 December 2026): built and deployed.** Production `learn-mcp-step-21` (version `74f3663d`) and staging `learn-mcp-step-21-staging` (version `a95f9e49`). The full test suite passes (17 files, 250 tests). I ran it in ChatGPT as a manager (7 prompts, all as expected). **Still open, and mine:** the Claude run and `claude.png`, `chatgpt.png`, the oracle and `CLIENT.md`, the two videos, the practice quiz and the submission form. Stripe is in test mode only.
 
 Evidence: [VERIFICATION.md](VERIFICATION.md) (four levels), [TEST-PLAN.md](TEST-PLAN.md), [SECURITY.md](SECURITY.md), [ARCHITECTURE.md](ARCHITECTURE.md), [OBSERVABILITY.md](OBSERVABILITY.md), [RELEASE.md](RELEASE.md), [CLIENT.md](CLIENT.md) and `verification/oracle.md` (both mine), `evals/`.
 
@@ -174,7 +174,8 @@ New deployments: the secrets are `BETTER_AUTH_SECRET`, `REQUEST_STATE_SECRET`, `
 
 ## 10. Known limits and fallbacks
 
-- **The eval gate passes.** `evals/prompts.json` has 25 prompts (manager and staff) with the expected tool and, for some, the expected screen. Result: **25 of 25** (31 December 2026, `claude-sonnet-5-6`); the release gate of 25 **passes**. The first run scored 21 and the second 23. Between runs, `record_stock_movement` took a counted total for a count, the descriptions of `get_stock_level` and `submit_purchase_order` were reworded, and prompts 2, 3 and 14 were given the earlier conversation (prompt 2 no longer accepts `list_suppliers`). Because tools and cases changed after I saw the failures, the scores are not a like-for-like comparison. The full test suite was rerun on the final code (after the descriptions and the count change): 17 files, 249 of 249 passed.
+- **Live eval:** **11 of 12** read-only prompts passed when the tools were really called on production (`scripts/evals-live.ts`, `evals/results-live.md`). The miss is prompt 3 (the model picks `list_products` where `get_stock_level` is needed for "what moved"); I left the descriptions alone and recorded it. The first live run was 9 of 12, and the three misses were faults in my eval, explained in `VERIFICATION.md`. The write prompts are not run live.
+- **The eval gate passes.** `evals/prompts.json` has 25 prompts (manager and staff) with the expected tool and, for some, the expected screen. Result: **25 of 25** (31 December 2026, `claude-sonnet-5-6`); the release gate of 25 **passes**. The first run scored 21 and the second 23. Between runs, `record_stock_movement` took a counted total for a count, the descriptions of `get_stock_level` and `submit_purchase_order` were reworded, and prompts 2, 3 and 14 were given the earlier conversation (prompt 2 no longer accepts `list_suppliers`). Because tools and cases changed after I saw the failures, the scores are not a like-for-like comparison. The full test suite was rerun on the final code (after the descriptions, the count change and the `out_of_stock` filter): 250 of 250 passed.
 - **No staff user was driven in a browser.** The staff refusals (approving, selling more than the stock) are proven by tests only (`VERIFICATION.md`).
 - **Elicitation fallback:** ChatGPT and Claude both do not open our form for the approval. The server's two-call token fallback runs, and no heavy call is counted before the second call.
 - **A screen is cached by the client** until the connector is refreshed (ChatGPT showed the old label on the plan screen after I redeployed).
@@ -201,7 +202,7 @@ Sign in as a manager of the retailer company. This is a list of what to do on sc
 
 ## 12. Evidence and results
 
-- **Tests:** 249 of 249 (17 files). Per-file table in `VERIFICATION.md`.
+- **Tests:** 250 of 250 (17 files). Per-file table in `VERIFICATION.md`.
 - **Browser, ChatGPT:** 7 of 7 prompts as expected (`TEST-PLAN.md`, `VERIFICATION.md` level 3).
 - **Browser, Claude:** by hand in claude.ai (Incognito), as a manager of the distributor company: summary, stock table, a draft above the threshold and the plan screen all appeared and matched (`TEST-PLAN.md`, `claude.png`). My first two prompts carried a hint, so I reran them clean; Claude still chose the summary and the low-stock table.
 - **Evals:** **25 of 25** (31 December 2026, `claude-sonnet-5-6`); the release gate of 25 **passes** (section 10).

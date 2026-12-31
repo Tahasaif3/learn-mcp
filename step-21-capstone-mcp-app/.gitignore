@@ -9,3 +9,4 @@ worker-configuration.d.ts
 
 
 widgets-dist/
+.eval-live.json

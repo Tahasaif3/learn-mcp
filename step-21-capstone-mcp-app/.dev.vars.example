@@ -29,3 +29,6 @@ STRIPE_PRICE_PRO=price_replace-with-the-pro-price-id
 STRIPE_PRICE_TEAM=price_replace-with-the-team-price-id
 # "on" shows upgrade links and plan names; "off" keeps the limits but removes every mention of upgrading (a ChatGPT listing).
 UPGRADE_PROMPTS=on
+
+# For `npm run evals:live`: the deployed server to test (no trailing slash). ANTHROPIC_API_KEY (above or here) is also needed.
+EVAL_BASE_URL=https://learn-mcp-step-21-staging.example.workers.dev

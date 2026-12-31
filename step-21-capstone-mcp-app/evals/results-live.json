@@ -1,0 +1,105 @@
+{
+ "server": "learn-mcp-step-21.taha-mcp.workers.dev",
+ "model": "claude-sonnet-5-6",
+ "run_at": "2026-12-31T14:00:28.251Z",
+ "passed": 11,
+ "total": 12,
+ "results": [
+  {
+   "id": 1,
+   "persona": "staff",
+   "expected": "list_products",
+   "chose": "list_products",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 2,
+   "persona": "staff",
+   "expected": "list_products",
+   "chose": "list_products",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 3,
+   "persona": "staff",
+   "expected": "get_stock_level",
+   "chose": "list_products",
+   "pass": false,
+   "problem": "wrong tool (list_products)"
+  },
+  {
+   "id": 4,
+   "persona": "staff",
+   "expected": "list_low_stock or list_products",
+   "chose": "list_low_stock",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 5,
+   "persona": "manager",
+   "expected": "list_low_stock",
+   "chose": "list_low_stock",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 6,
+   "persona": "manager",
+   "expected": "get_inventory_kpis",
+   "chose": "get_inventory_kpis",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 7,
+   "persona": "staff",
+   "expected": "list_suppliers",
+   "chose": "list_suppliers",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 15,
+   "persona": "staff",
+   "expected": "get_purchase_order_status",
+   "chose": "get_purchase_order_status",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 16,
+   "persona": "manager",
+   "expected": "get_purchase_order_status",
+   "chose": "get_purchase_order_status",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 21,
+   "persona": "manager",
+   "expected": "get_company_settings",
+   "chose": "get_company_settings",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 22,
+   "persona": "manager",
+   "expected": "list_company_members",
+   "chose": "list_company_members",
+   "pass": true,
+   "problem": ""
+  },
+  {
+   "id": 24,
+   "persona": "manager",
+   "expected": "get_my_plan",
+   "chose": "get_my_plan",
+   "pass": true,
+   "problem": ""
+  }
+ ]
+}

@@ -17,7 +17,8 @@
     "tier": "node --env-file=.dev.vars scripts/set-tier.ts",
     "build:widgets": "node scripts/build-widgets.mjs",
     "check:architecture": "bash scripts/check-architecture.sh",
-    "evals": "node --env-file-if-exists=.dev.vars scripts/evals.ts"
+    "evals": "node --env-file-if-exists=.dev.vars scripts/evals.ts",
+    "evals:live": "node --env-file-if-exists=.dev.vars scripts/evals-live.ts"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.30",
