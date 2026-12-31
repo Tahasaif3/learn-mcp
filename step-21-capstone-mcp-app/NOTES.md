@@ -209,7 +209,7 @@ Sign in as a manager of the retailer company. This is a list of what to do on sc
 
 ## 13. Practice questions
 
-Practice: *(mine, to record after I answer all fifteen)*.
+Practice: 1 C, 2 D, 3 A, 4 A, 5 B, 6 B, 7 B, 8 C, 9 C, 10 D, 11 A, 12 D, 13 A, 14 B, 15 B   (answered by Taha Saif in chat, 31 December 2026, before the key was opened)
 
 ## 14. Required reading
 
